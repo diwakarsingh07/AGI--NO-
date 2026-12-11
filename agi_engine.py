@@ -1,6 +1,7 @@
 """Persistent empirical transition model and bounded goal-directed planner."""
 import argparse
 import math
+import re
 import sqlite3
 from heapq import heappop, heappush
 
@@ -68,6 +69,199 @@ class GraphModel:
                     parent[target] = (node, action, outcome)
                     heappush(frontier, (score, target))
         return "no known path", []
+
+
+
+class AxiomGraph:
+    """Ground, forward proof replay over trusted input facts and immutable bridges."""
+
+    def __init__(self, path):
+        self.db = sqlite3.connect(path, timeout=10)
+        self.db.execute("PRAGMA foreign_keys=ON")
+        self.db.execute("PRAGMA cache_size=-512")
+        self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS ax_node(
+                id INTEGER PRIMARY KEY, kind TEXT NOT NULL
+                CHECK(kind IN ('axiom','variable','condition','conclusion')),
+                verbatim TEXT NOT NULL, source TEXT NOT NULL,
+                UNIQUE(kind,verbatim,source));
+            CREATE TABLE IF NOT EXISTS ax_term(
+                term TEXT NOT NULL, node INTEGER NOT NULL REFERENCES ax_node,
+                weight REAL NOT NULL, PRIMARY KEY(term,node)) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS ax_bridge(
+                id INTEGER PRIMARY KEY, op TEXT NOT NULL
+                CHECK(op IN ('IMPLIES','DERIVES_FROM')),
+                output INTEGER NOT NULL REFERENCES ax_node, source TEXT NOT NULL,
+                cost REAL NOT NULL CHECK(cost>=0),
+                wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0);
+            CREATE INDEX IF NOT EXISTS ax_by_output ON ax_bridge(output);
+            CREATE TABLE IF NOT EXISTS ax_input(
+                bridge INTEGER NOT NULL REFERENCES ax_bridge,
+                node INTEGER NOT NULL REFERENCES ax_node, role TEXT NOT NULL
+                CHECK(role IN ('premise','REQUIRES_CONDITION')),
+                PRIMARY KEY(bridge,node)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS ax_by_input ON ax_input(node,bridge);
+            CREATE TABLE IF NOT EXISTS ax_conflict(
+                lo INTEGER REFERENCES ax_node, hi INTEGER REFERENCES ax_node,
+                CHECK(lo<hi), PRIMARY KEY(lo,hi)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS ax_conflict_hi ON ax_conflict(hi,lo);
+            CREATE TABLE IF NOT EXISTS ax_feedback(
+                case_id TEXT NOT NULL, bridge INTEGER NOT NULL REFERENCES ax_bridge,
+                passed INTEGER NOT NULL CHECK(passed IN (0,1)),
+                PRIMARY KEY(case_id,bridge)) WITHOUT ROWID;
+        """)
+
+    @staticmethod
+    def terms(text):
+        # Binary sparse concept vector. Keep the lexicon stable across runs.
+        aliases = {"velocity": "speed", "speeds": "speed", "uniform": "constant"}
+        return {aliases.get(t, t) for t in re.findall(r"[^\W_]+", text.casefold())}
+
+    def node(self, kind, verbatim, source):
+        with self.db:
+            key = (kind, verbatim, source)
+            self.db.execute("INSERT OR IGNORE INTO ax_node(kind,verbatim,source) VALUES(?,?,?)", key)
+            nid, = self.db.execute(
+                "SELECT id FROM ax_node WHERE kind=? AND verbatim=? AND source=?", key).fetchone()
+            terms = self.terms(verbatim)
+            self.db.executemany("INSERT OR IGNORE INTO ax_term VALUES(?,?,?)",
+                                ((t, nid, 1/math.sqrt(len(terms))) for t in terms))
+            return nid
+
+    def candidates(self, query, limit=8):
+        terms = sorted(self.terms(query))
+        if len(terms) > 512 or limit < 1:
+            raise ValueError("Use at most 512 query terms and a positive result limit")
+        if not terms:
+            return []
+        marks = ",".join("?" for _ in terms)
+        return self.db.execute(f"""
+            SELECT n.id,n.verbatim,SUM(t.weight)/? AS similarity
+            FROM ax_term t JOIN ax_node n ON t.node=n.id
+            WHERE t.term IN ({marks}) AND n.kind='axiom'
+            GROUP BY n.id ORDER BY similarity DESC,n.id LIMIT ?
+        """, (math.sqrt(len(terms)), *terms, limit)).fetchall()
+
+    def bridge(self, op, premises, conditions, output, source, cost=1.0):
+        roles = [(n, "premise") for n in premises]
+        if not roles or not math.isfinite(cost) or cost < 0:
+            raise ValueError("A bridge needs premises and a finite nonnegative cost")
+        roles.extend((n, "REQUIRES_CONDITION") for n in conditions)
+        with self.db:
+            bid = self.db.execute(
+                "INSERT INTO ax_bridge(op,output,source,cost) VALUES(?,?,?,?)",
+                (op, output, source, cost)).lastrowid
+            self.db.executemany("INSERT INTO ax_input VALUES(?,?,?)",
+                                ((bid, n, role) for n, role in roles))
+        return bid
+
+    def contradicts(self, a, b):
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO ax_conflict VALUES(?,?)", sorted((a, b)))
+
+    def options(self, output):
+        """Candidate incoming bridges ordered by cost plus confidence penalty."""
+        rows = self.db.execute("SELECT id,cost,wins,losses FROM ax_bridge WHERE output=?", (output,))
+        return sorted((cost-math.log((w+1)/(w+l+2)), bid) for bid, cost, w, l in rows)
+
+    def _accept(self, known, node):
+        if not self.db.execute("SELECT 1 FROM ax_node WHERE id=?", (node,)).fetchone():
+            raise ValueError(f"Unknown fact {node}")
+        conflicts = self.db.execute("""
+            SELECT hi FROM ax_conflict WHERE lo=? UNION ALL
+            SELECT lo FROM ax_conflict WHERE hi=?
+        """, (node, node))
+        if any(other in known for other, in conflicts):
+            raise ValueError(f"Contradictory fact {node}")
+        known.add(node)
+
+    def replay(self, facts, path, goal):
+        """Return (bridge, output) trace or reject the first invalid step."""
+        known = set()
+        for fact in facts:
+            self._accept(known, fact)
+        trace = []
+        for bid in path:
+            row = self.db.execute("SELECT output FROM ax_bridge WHERE id=?", (bid,)).fetchone()
+            if row is None:
+                raise ValueError(f"Unknown bridge {bid}")
+            for node, role in self.db.execute("SELECT node,role FROM ax_input WHERE bridge=?", (bid,)):
+                if node not in known:
+                    raise ValueError(f"Bridge {bid} missing {role} {node}")
+            self._accept(known, row[0])
+            trace.append((bid, row[0]))
+        if goal not in known:
+            raise ValueError("Goal not established")
+        return trace
+
+    def retrieve_path(self, query, facts, trusted_axioms, goal, limit=8, budget=256):
+        """Bounded monotone forward search. Replay the returned goal-specific trace."""
+        known = set()
+        allowed = set(trusted_axioms)
+        seeds = set(facts)
+        seeds.update(n for n, _, _ in self.candidates(query, limit) if n in allowed)
+        for n in sorted(seeds):
+            self._accept(known, n)
+        frontier = []
+        queued = set()
+        parent = {}
+        order = []
+
+        def enqueue(node):
+            rows = self.db.execute("""
+                SELECT b.id,b.cost,b.wins,b.losses FROM ax_input i
+                JOIN ax_bridge b ON b.id=i.bridge WHERE i.node=?
+                AND b.losses=0
+            """, (node,))
+            for bid, cost, wins, losses in rows:
+                if bid not in queued:
+                    heappush(frontier, (cost-math.log((wins+1)/(wins+losses+2)), bid))
+                    queued.add(bid)
+
+        for node in sorted(seeds):
+            enqueue(node)
+        while goal not in known and frontier and budget > 0:
+            budget -= 1
+            _, bid = heappop(frontier)
+            queued.remove(bid)
+            inputs = [r[0] for r in self.db.execute(
+                "SELECT node FROM ax_input WHERE bridge=?", (bid,))]
+            if not known.issuperset(inputs):
+                continue
+            output, = self.db.execute("SELECT output FROM ax_bridge WHERE id=?", (bid,)).fetchone()
+            if output in known:
+                continue
+            self._accept(known, output)
+            parent[output] = (bid, inputs)
+            order.append(output)
+            enqueue(output)
+        if goal not in known:
+            raise ValueError("Search budget exhausted" if frontier else "No grounded path")
+        needed = {goal}
+        path = []
+        for output in reversed(order):
+            if output in needed:
+                bid, inputs = parent[output]
+                needed.update(inputs)
+                path.append(bid)
+        return self.replay(seeds, reversed(path), goal)
+
+    def feedback(self, case_id, bridge, passed):
+        """Record an independently checked step once per benchmark case/version."""
+        if type(passed) is not bool or not case_id:
+            raise ValueError("Expected case identifier and Boolean verifier result")
+        with self.db:
+            inserted = self.db.execute(
+                "INSERT INTO ax_feedback VALUES(?,?,?) ON CONFLICT(case_id,bridge) DO NOTHING",
+                (case_id, bridge, passed)).rowcount
+            if inserted:
+                self.db.execute("UPDATE ax_bridge SET wins=wins+?,losses=losses+? WHERE id=?",
+                                (int(passed), int(not passed), bridge))
+            else:
+                old, = self.db.execute("SELECT passed FROM ax_feedback WHERE case_id=? AND bridge=?",
+                                       (case_id, bridge)).fetchone()
+                if old != passed:
+                    raise ValueError("Conflicting verdict for the same benchmark version")
 
 
 def main():
