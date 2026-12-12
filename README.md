@@ -194,3 +194,94 @@ All panels share a family of positive switch dependencies. Test results
 therefore measure transfer within that family. The simulator contains the
 true dynamics, while the inference code receives only trial outcomes.
 The experiment trains no Transformer weights.
+
+## Discovering features and hidden states
+
+These experiments run with the standard library from the repository root.
+They use the same SQLite file as the rest of the engine. The original matched
+trial lab is still available. The new commands accept observational examples,
+so a successful fit establishes predictive agreement, not causal identification.
+
+### Learn a multi-output transition
+
+Use fresh example filenames. The generators create each example once.
+
+```sh
+python3 -m benchmarks.invention --seeds 10 --example rack.json
+python3 agi_engine.py --db research.db lab invent rack cycle rack.json
+python3 agi_engine.py --db research.db lab explain rack cycle
+python3 agi_engine.py --db research.db lab forecast rack cycle 000000
+python3 agi_engine.py --db research.db lab route rack 000000 000001
+```
+
+To provide your own measurements use the following JSON format.
+
+```json
+{
+  "source": "rotation experiment",
+  "fields": ["x", "y", "z"],
+  "train": [["100","001"], ["010","100"], ["001","010"]],
+  "check": [["011","110"], ["101","011"]]
+}
+```
+
+Each pair gives a history and its observed next state. Each frame has one
+digit per sensor in field order. Use up to 16 sensors and one to four frames
+per example, oldest first, separated by a slash (for example 010/101).
+Training and check histories must be disjoint. Keep final tests outside
+the file. A candidate must match every check before activation. This finite
+test can miss incorrect generalizations.
+
+The default search builds expressions from sensor columns, constants,
+NOT, AND, OR and XOR. It packs observation columns into Python integers
+and retains one expression per distinct result on the training set.
+Repeated subexpressions appear as shared nodes in the explanation. Short
+nested expressions from other active domains can become one-operation
+features with new sensor bindings. Use --no-transfer to disable importing.
+The default cost is five operations per output. Use --max-cost and --budget
+to control cost and total candidate attempts. The separate --factor method
+looks for fully observed groups of up to six relevant inputs per output,
+then compiles their truth tables into decision trees. Its budget counts
+input subsets. It ignores expression cost and imported features.
+
+Forecast returns a program ID. To report a measurement, use
+`python3 agi_engine.py --db research.db lab audit rack cycle 000000 000001 --version 1 --source meter`
+with the actual forecast ID, observed outcome and source. A mismatch retires
+that version from forecasting, planning and future feature imports. Other
+models contain their own validated copies. Prior audit evidence must still
+hold when refitting. Use another domain if the environment changed.
+Routes are predicted plans with a limit of 1024 histories. They do not run
+device actions. Each domain needs a consistent sensor order.
+
+### Infer a finite memory from sequences
+
+```sh
+python3 -m benchmarks.hidden_states --example signal.json
+python3 agi_engine.py --db research.db lab infer-states signal signal.json
+python3 agi_engine.py --db research.db lab sequence signal aabaaaa
+python3 -m unittest -v
+```
+
+The file contains a source string and train/check objects mapping strings
+of input symbols to observed labels. Each sequence begins at reset. Include
+the empty sequence and all strings through a common short training length.
+The learner groups histories by their responses to possible continuations.
+It extends the continuations until the groups have consistent transitions,
+then checks the machine on disjoint sequences before saving. The number of
+states and transitions are inferred. The training table grows exponentially
+with alphabet size and length, so each split is capped at 8192 observations.
+
+### Reading the benchmarks
+
+The circuit benchmark compares the old single-effect rule class against
+induced multi-output, compound, and two-frame transitions. Each seed uses
+32 training rows, 16 checks and 16 untouched tests per task. The feature
+transfer comparison counts imported expressions as one operation. A separate
+cost-four run checks whether fresh synthesis can also solve the compound
+task. Candidate counts measure search effort, not wall time. The stress task
+uses random four-input truth tables. Its second projection run moves 12 of
+the 16 check rows into training and preserves the same 16 test rows.
+Each seed uses an isolated database. The sequence benchmark learns from
+lengths 0 through 5, checks four additional sequences, then scores lengths
+100 through 299. These are synthetic results within explicit model classes.
+Neither experiment updates Transformer weights.
