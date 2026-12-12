@@ -364,3 +364,74 @@ and input bindings before searching for new expressions. It accepts one
 to five fields and 4 to 256 distinct input rows per split. A conflicting
 check rejects the candidate. Use a fresh name for each version. The caller
 provides measurements and decides which examples stay outside training.
+
+## Inquiry V3
+
+Run in a clean checkout with Python 3.10+ and CPU PyTorch 2.6+.
+The train command initializes two new models. Use fresh filenames to keep earlier runs.
+
+```sh
+python3 agi_engine.py inquiry train
+python3 -m benchmarks.inquiry
+python3 agi_engine.py inquiry teach build collect,compile compile,package package,install install,run
+python3 agi_engine.py inquiry ask build "Is compile before install?" --model relations.pt --language narrator.pt
+python3 agi_engine.py inquiry ask build "Is install before compile?" --model relations.pt
+python3 agi_engine.py inquiry adapt --output adapted.pt
+```
+
+The relational network has 625 trainable parameters. It learns a shared
+message update from shuffled directed acyclic graphs of 3 to 6 nodes.
+Supervision comes from known reachability in generated experiments.
+Input consists of an adjacency matrix and a start marker. Run one round
+per node, then read out each queried direction. The network gets a supplied
+graph structure. It does not extract an arbitrary graph from prose.
+Its parameters and checkpoints are independent of the earlier 33M decoder.
+
+The independent checker uses graph search and a topological consistency
+check. The returned neural_proposal is captured before verification.
+Ask accepts questions such as "Is A before B?", "Does A come after B?",
+"Is A smaller than B?" and "Is A larger than B?". Identifiers are single
+words. A scope isolates a problem and has up to 62 stored entities and 128
+comparisons per relation. Teach records the latest observation for each
+pair, preserving previous observations as episodes. Correct a reversed
+edge by supplying it in the new order. Older conclusions are recomputed
+from current evidence. A cycle triggers a conflict report.
+
+For size experiments, use simple filenames in one directory. Keep one
+scope per directory. Measure explicitly refreshes the evidence.
+An equal measurement removes the strict relation and leaves the order
+unresolved. Ask with --folder selects missing comparisons between partial
+paths, excluding the question itself, and observes local file sizes within
+the requested budget. It uses cached evidence until measured again.
+The benchmark includes a disposable demo with a restart and correction.
+Only the demo creates temporary files. It does not touch user documents.
+
+```sh
+python3 agi_engine.py inquiry measure box ./samples A B
+python3 agi_engine.py inquiry measure box ./samples C D
+python3 agi_engine.py inquiry ask box "Is A smaller than D?" --folder ./samples --budget 1 --model relations.pt
+```
+
+Adapt uses up to 32 unique disagreement snapshots collected by ask, with
+synthetic rehearsal. The candidate gets a separate checkpoint only when it
+corrects more previous errors and makes no additional errors on each of
+three fixed validation sets. Replaying the same examples is a training
+metric. Use independent tests before adopting adapted.pt. If there are no
+mistakes the command skips training. Pass the chosen checkpoint explicitly.
+
+### Language options
+
+The built-in tiny decoder is trained on eight short report examples.
+Add your own local prompt/answer JSONL using inquiry train --corpus FILE.
+Keep each prompt and answer together within 256 tokens. The draft is
+unverified and never becomes a fact. For more flexible generation, the
+optional chat command takes a local Transformers folder with a compatible
+chat template, tokenizer and safetensors weights. Tested with transformers
+4.57.3 and HuggingFaceTB/SmolLM2-135M-Instruct. LocalChat loads offline.
+Its free-form replies may be inaccurate. Up to 16 current comparisons from
+the named scope are included as context. Recognized ordering questions go
+directly to the verifier. Run the language model only when needed.
+
+```sh
+python3 agi_engine.py inquiry chat ./local-model build "Explain what compilation means." --model relations.pt
+```

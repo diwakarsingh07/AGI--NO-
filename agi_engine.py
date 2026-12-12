@@ -5,7 +5,7 @@ import math
 import re
 import sqlite3
 from heapq import heappop, heappush
-from cognition import lab_cli
+from cognition import lab_cli, inquiry_cli
 from episodic import EpisodeMemory
 from metacognition import DecisionMonitor
 
@@ -379,11 +379,14 @@ def main():
     commands.add_parser("evaluate-local")
     commands.add_parser("rollback-local").add_argument("run", type=int)
     lab_cli.configure(commands)
+    inquiry_cli.configure(commands)
     args = parser.parse_args()
     engine = AxiomGraph if args.command in ("solve", "acquire", "apply") else GraphModel
     model = engine(args.db)
     try:
-        if args.command in ("learn-rule", "use-rule"):
+        if args.command == "inquiry":
+            print(json.dumps(inquiry_cli.execute(model, args), indent=2))
+        elif args.command in ("learn-rule", "use-rule"):
             from learning.improvement import Improvement
             from learning.measured_rules import MeasuredRules, load_data
 
