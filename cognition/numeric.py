@@ -12,6 +12,8 @@ OPERATORS = {
 
 
 def calculate(expr, values):
+    if isinstance(expr, dict) and set(expr) == {"constant"} and type(expr["constant"]) is int:
+        return expr["constant"]
     if isinstance(expr, int):
         return values[expr]
     if expr == "zero":
@@ -21,6 +23,8 @@ def calculate(expr, values):
 
 
 def render(expr, names):
+    if isinstance(expr, dict) and set(expr) == {"constant"} and type(expr["constant"]) is int:
+        return str(expr["constant"])
     if isinstance(expr, int):
         return names[expr]
     if expr == "zero":
@@ -67,6 +71,8 @@ def discover(samples, max_cost=4, budget=25000):
 
 
 def remap(expr, order):
+    if isinstance(expr, dict) and set(expr) == {"constant"} and type(expr["constant"]) is int:
+        return expr
     if isinstance(expr, int):
         return order[expr]
     if expr == "zero":

@@ -128,7 +128,10 @@ class Dynamics:
             sources = [
                 row[0]
                 for row in self.db.execute(
-                    "SELECT name FROM dynamics ORDER BY rowid DESC LIMIT 16"
+                    # Small V4 probes cannot distinguish hidden constants. Require
+                    # an explicit prior to transfer an audited correction.
+                    """SELECT name FROM dynamics WHERE instr(tree, '"constant"')=0
+                       ORDER BY rowid DESC LIMIT 16"""
                 )
             ]
         else:

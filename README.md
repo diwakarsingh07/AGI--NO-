@@ -499,3 +499,56 @@ processes old jobs before admitting new jobs. The evaluation uses 32 fixed
 back into the model. Finite tests can miss thresholds outside the probe
 range. The notebook demonstrates such a failure. These small deterministic
 tasks do not establish general reasoning or safe control of real systems.
+
+## V5 · Revising a hidden limit
+
+Run the CPU experiment with Python 3.10+ from the repository root.
+
+```sh
+python3 -m benchmarks.revision
+python3 -m benchmarks.revision --source /path/to/jarvis.sqlite3
+python3 -m unittest discover
+```
+
+The optional source must contain the V4 trial_queue model. The benchmark
+works on a temporary copy, reopens it and discards it after scoring. To
+keep a revision, pass a Dynamics instance backed by your own database to
+learning.revision.audit with a fresh name and a trusted resettable callback.
+
+```python
+from agi_engine import GraphModel
+from cognition.dynamics import Dynamics
+from learning.revision import audit
+
+graph = GraphModel("jarvis.sqlite3")  # after dynamics demo trial
+try:
+    lab = Dynamics(graph)
+    def fixture(state, incoming, removed):
+        return min(100, max(0, state + incoming - removed))
+    print(audit(lab, "trial_queue", "buffer_v1", fixture))
+finally:
+    graph.db.close()
+```
+
+The callback defines the simulated environment. The learner receives
+measurements and tests three possible corrections to the saved formula,
+a ceiling, a floor or an additive offset. Inputs expand geometrically up
+to 256 per field by default. Use only safe, isolated experiments. A mismatch
+outside the three supported families can result in abstention. No mismatch
+within the probe range gives no guarantee beyond that range. Accepted
+revisions preserve the parent and work with rollout and plan. For transfer,
+specify an audited model by name because small probes may miss its limit.
+
+## Research targets after V4
+
+These eight proposed tests track engineering progress. Passing them would
+still require independent investigation of general intelligence.
+
+1. **Hidden constraints.** Discover multiple interacting limits, reject unsupported changes and retain original models. V5 covers single output corrections.
+2. **Grounded language.** Convert unseen paraphrases into facts and actions. Ask for clarification on ambiguous input. Test against labeled interpretations.
+3. **Concept discovery.** Learn useful state variables from raw observations. Compare against supplied variables and a memorization baseline.
+4. **Causal models.** Predict the results of interventions with distractors, noise and partial observations. Score predictions on unseen interventions.
+5. **Transfer.** Compare against learning from scratch on unseen task families with equal budgets. Include unrelated tasks to measure harmful transfer.
+6. **Continual learning.** Learn a sequence of tasks and retest earlier ones after each update and restart. Measure retention and rollback.
+7. **Long-horizon planning.** Recover from interrupted plans in isolated simulated environments. Measure completed goals and constraint violations.
+8. **Independent evaluation.** Freeze the agent, run unfamiliar tasks designed by others and report failures, uncertainty, CPU time and peak memory.
