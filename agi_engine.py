@@ -1,17 +1,21 @@
 """Persistent empirical transition model and bounded goal-directed planner."""
 import argparse
 import json
-from episodic import EpisodeMemory
 import math
 import re
 import sqlite3
 from heapq import heappop, heappush
+from episodic import EpisodeMemory
+from metacognition import DecisionMonitor
 
 
-class GraphModel(EpisodeMemory):
+
+
+class GraphModel(EpisodeMemory, DecisionMonitor):
     def __init__(self, path):
         self.db = sqlite3.connect(path)
         self._init_memory()
+        self._init_monitor()
         self.db.executescript("""
             PRAGMA cache_size = -512;
             CREATE TABLE IF NOT EXISTS routine(
@@ -28,18 +32,22 @@ class GraphModel(EpisodeMemory):
 
     def observe(self, state, action, outcome, *, expected=None, source='observation'):
         with self.db:
-            ids = []
-            for label in (state, action, outcome):
-                self.db.execute("INSERT OR IGNORE INTO symbol(label) VALUES (?)", (label,))
-                ids.append(self.lookup(label))
-            self.db.execute("""
-                INSERT INTO edge VALUES (?, ?, ?, 1)
-                ON CONFLICT(src, action, dst) DO UPDATE SET count=count+1
-            """, ids)
-
-            event = self._append(action, outcome, context=state, source=source,
-                                 expected=expected, kind="transition", verified=True)
+            event = self._record_transition(state, action, outcome, expected, source)
         self.working.append(event)
+
+    def _record_transition(self, state, action, outcome, expected, source):
+        ids = []
+        for label in (state, action, outcome):
+            self.db.execute("INSERT OR IGNORE INTO symbol(label) VALUES (?)", (label,))
+            ids.append(self.lookup(label))
+        self.db.execute("""
+            INSERT INTO edge VALUES (?, ?, ?, 1)
+            ON CONFLICT(src, action, dst) DO UPDATE SET count=count+1
+        """, ids)
+
+        event = self._append(action, outcome, context=state, source=source,
+                             expected=expected, kind="transition", verified=True)
+        return event
 
     def replay_episode(self, event):
         """Compare a past observation with a current plan without adding evidence."""
@@ -78,7 +86,7 @@ class GraphModel(EpisodeMemory):
         row = self.db.execute("SELECT id FROM symbol WHERE label=?", (label,)).fetchone()
         return row[0] if row else None
 
-    def plan(self, state, goal, budget=1024):
+    def plan(self, state, goal, budget=1024, *, evidence=None, excluded_first=None):
         """Find a low-cost observed path. Cost = steps + negative log likelihood."""
         start, end = self.lookup(state), self.lookup(goal)
         if start is None or end is None:
@@ -106,7 +114,15 @@ class GraphModel(EpisodeMemory):
                 JOIN symbol d ON d.id=e.dst WHERE src=?
             """, (node,))
             for target, action, outcome, count, total in rows:
-                score = cost + 1 + math.log(total / count)
+                if node == start and action == excluded_first:
+                    continue
+                probability = count / total
+                if evidence is not None:
+                    minimum, threshold = evidence
+                    probability = (count + 1) / (total + 2)
+                    if total < minimum or probability < threshold:
+                        continue
+                score = cost + 1 - math.log(probability)
                 if score < costs.get(target, math.inf):
                     costs[target] = score
                     parent[target] = (node, action, outcome)
@@ -333,12 +349,29 @@ def main():
     plan = commands.add_parser("plan")
     plan.add_argument("state")
     plan.add_argument("goal")
+    decide = commands.add_parser("decide")
+    decide.add_argument("state")
+    decide.add_argument("goal")
+    decide.add_argument("--correct", type=int)
+    resolve = commands.add_parser("resolve")
+    resolve.add_argument("decision", type=int)
+    resolve.add_argument("actual")
+    resolve.add_argument("--source", required=True)
+    report = commands.add_parser("report")
+    report.add_argument("state")
+    report.add_argument("goal")
     args = parser.parse_args()
     model = GraphModel(args.db)
     try:
         if args.command == "observe":
             model.observe(args.state, args.action, args.outcome,
                           expected=args.expected, source=args.source)
+        elif args.command == "decide":
+            print(json.dumps(model.decide(args.state, args.goal, correction_of=args.correct)))
+        elif args.command == "resolve":
+            print(json.dumps({"matched": model.resolve(args.decision, args.actual, args.source)}))
+        elif args.command == "report":
+            print(json.dumps(model.report(args.state, args.goal), indent=2))
         elif args.command == "recall":
             print(json.dumps(model.recall(args.query), indent=2))
         elif args.command == "reflect":
