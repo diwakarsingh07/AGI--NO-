@@ -68,3 +68,60 @@ probability and the binary match indicator. Lower is better. Report aggregates
 by action and predicted outcome, counting corrections at the individual step
 level. A match on an intermediate step can still leave the goal unfinished.
 The decision ledger persists separately from journal retention.
+
+## Cognitive core
+
+Use Python 3.10+ with SQLite 3.25+. Run commands from the repository root.
+The symbolic commands run offline with the standard library.
+
+```sh
+python3 agi_engine.py solve 'AP sum ratio (7n+1):(4n+27)'
+python3 agi_engine.py solve 'A before B. B before C. Is A before C?'
+python3 agi_engine.py observe idle launch running
+python3 agi_engine.py simulate idle launch
+python3 agi_engine.py consolidate
+```
+
+The parser accepts these restricted forms and the Q13 wording in test_core.py.
+AP uses the middle term identity checked by finite differences. Strict ordering
+uses reachability checked by an independent cycle test. The graph records
+the checked result after solving. It cannot establish new math laws itself.
+Sparse word retrieval uses SQLite postings. Simulation propagates empirical
+transition frequencies with missing or pruned probability reported as unknown.
+Consolidation reports recurring transitions with support of at least three.
+
+For local rule induction save the following as map.json.
+
+```json
+{"name":"scale","source":"demo","train":[[0,1],[1,3],[2,5]],"check":[[4,9],[5,11]]}
+```
+
+Run `python3 agi_engine.py acquire map.json`, then
+`python3 agi_engine.py apply NODE_ID 10` with the returned node ID.
+The result should be 21. Only affine hypotheses are supported. Two unseen
+checks are required. The caller supplies the evidence and its provenance.
+Passing finite examples cannot establish universal validity.
+
+### Local training and evaluation
+
+Install PyTorch 2.6+ in a Python environment for neural commands. A local
+checkpoint contains the vocabulary, architecture, weights and validation loss.
+Use a new output path per run. The trainer keeps the best validation checkpoint
+within that run. Use JSONL records with string prompt and answer fields.
+
+```sh
+python3 -m benchmarks.generalization tasks
+OMP_NUM_THREADS=2 python3 -m neural.trainer tasks/train.jsonl tasks/valid.jsonl tiny.pt --tiny --steps 100
+OMP_NUM_THREADS=2 python3 -m benchmarks.transfer tasks/test.jsonl --checkpoint tiny.pt
+python3 agi_engine.py solve 'X before Y. Y before Z. Is X before Z?' --checkpoint tiny.pt
+python3 -m unittest -v
+```
+
+Omit --tiny to use the 33,615,360 parameter decoder (9 layers, width 512,
+8 heads, 8192 vocabulary slots, context 2048). Training defaults to CPU.
+Use --device cuda for a CUDA environment. The trainer holds the input splits
+in RAM. The generator uses two-edge training and validation chains and
+four-edge test chains with separate entity prefixes. Scores measure exact
+answers on this synthetic task. The neural proposal is compared against
+the symbolic answer and recorded as an episode. Neural weights change only
+during explicit training. No checkpoint ships in the repository.

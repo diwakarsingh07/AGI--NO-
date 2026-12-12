@@ -1,0 +1,5 @@
+__pycache__/
+*.pt
+*.sqlite3
+*.db
+/tasks/

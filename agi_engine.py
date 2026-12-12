@@ -189,18 +189,8 @@ class AxiomGraph(EpisodeMemory):
             return nid
 
     def candidates(self, query, limit=8):
-        terms = sorted(self.terms(query))
-        if len(terms) > 512 or limit < 1:
-            raise ValueError("Use at most 512 query terms and a positive result limit")
-        if not terms:
-            return []
-        marks = ",".join("?" for _ in terms)
-        return self.db.execute(f"""
-            SELECT n.id,n.verbatim,SUM(t.weight)/? AS similarity
-            FROM ax_term t JOIN ax_node n ON t.node=n.id
-            WHERE t.term IN ({marks}) AND n.kind='axiom'
-            GROUP BY n.id ORDER BY similarity DESC,n.id LIMIT ?
-        """, (math.sqrt(len(terms)), *terms, limit)).fetchall()
+        from memory.vector_index import nearest
+        return nearest(self.db, self.terms(query), limit)
 
     def bridge(self, op, premises, conditions, output, source, cost=1.0):
         roles = [(n, "premise") for n in premises]
@@ -360,10 +350,37 @@ def main():
     report = commands.add_parser("report")
     report.add_argument("state")
     report.add_argument("goal")
+    solve = commands.add_parser("solve")
+    solve.add_argument("prompt")
+    solve.add_argument("--checkpoint")
+    commands.add_parser("acquire").add_argument("file")
+    apply = commands.add_parser("apply")
+    apply.add_argument("node", type=int)
+    apply.add_argument("value")
+    simulate = commands.add_parser("simulate")
+    simulate.add_argument("state")
+    simulate.add_argument("actions", nargs="+")
+    commands.add_parser("consolidate")
     args = parser.parse_args()
-    model = GraphModel(args.db)
+    engine = AxiomGraph if args.command in ("solve", "acquire", "apply") else GraphModel
+    model = engine(args.db)
     try:
-        if args.command == "observe":
+        if args.command == "solve":
+            from cognition.reasoning import solve
+            print(json.dumps(solve(model, args.prompt, args.checkpoint)))
+        elif args.command == "acquire":
+            from learning.acquisition import acquire
+            print(json.dumps(acquire(model, args.file)))
+        elif args.command == "apply":
+            from learning.acquisition import apply
+            print(apply(model, args.node, args.value))
+        elif args.command == "simulate":
+            from cognition.world_model import rollout
+            print(json.dumps(rollout(model, args.state, args.actions)))
+        elif args.command == "consolidate":
+            from learning.consolidation import consolidate
+            print(json.dumps(consolidate(model)))
+        elif args.command == "observe":
             model.observe(args.state, args.action, args.outcome,
                           expected=args.expected, source=args.source)
         elif args.command == "decide":
@@ -383,6 +400,8 @@ def main():
             print(status)
             for action, outcome in steps:
                 print(f"{action} -> {outcome}")
+    except ValueError as error:
+        parser.error(str(error))
     finally:
         model.db.close()
 
