@@ -1,16 +1,22 @@
 """Persistent empirical transition model and bounded goal-directed planner."""
 import argparse
+import json
+from episodic import EpisodeMemory
 import math
 import re
 import sqlite3
 from heapq import heappop, heappush
 
 
-class GraphModel:
+class GraphModel(EpisodeMemory):
     def __init__(self, path):
         self.db = sqlite3.connect(path)
+        self._init_memory()
         self.db.executescript("""
             PRAGMA cache_size = -512;
+            CREATE TABLE IF NOT EXISTS routine(
+                name TEXT PRIMARY KEY, start TEXT NOT NULL, goal TEXT NOT NULL,
+                steps TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS symbol (
                 id INTEGER PRIMARY KEY, label TEXT UNIQUE NOT NULL
             );
@@ -20,7 +26,7 @@ class GraphModel:
             ) WITHOUT ROWID;
         """)
 
-    def observe(self, state, action, outcome):
+    def observe(self, state, action, outcome, *, expected=None, source='observation'):
         with self.db:
             ids = []
             for label in (state, action, outcome):
@@ -30,6 +36,43 @@ class GraphModel:
                 INSERT INTO edge VALUES (?, ?, ?, 1)
                 ON CONFLICT(src, action, dst) DO UPDATE SET count=count+1
             """, ids)
+
+            event = self._append(action, outcome, context=state, source=source,
+                                 expected=expected, kind="transition", verified=True)
+        self.working.append(event)
+
+    def replay_episode(self, event):
+        """Compare a past observation with a current plan without adding evidence."""
+        row = self.db.execute(
+            "SELECT context,actual,expected FROM episode WHERE id=? AND verified=1 AND kind='transition'",
+            (event,)).fetchone()
+        if row is None:
+            raise ValueError("Unknown or unverified episode")
+        state, actual, expected = row
+        return self.plan(state, actual if expected is None else expected)
+
+    def learn_routine(self, name, start, goal):
+        status, steps = self.plan(start, goal)
+        if status != "found":
+            raise ValueError(status)
+        with self.db:
+            self.db.execute("""
+                INSERT INTO routine VALUES(?,?,?,?)
+                ON CONFLICT(name) DO UPDATE SET start=excluded.start,
+                goal=excluded.goal,steps=excluded.steps
+            """, (name, start, goal, json.dumps(steps)))
+        return steps
+
+    def review_routine(self, name):
+        row = self.db.execute("SELECT start,goal,steps FROM routine WHERE name=?",
+                              (name,)).fetchone()
+        if row is None:
+            raise KeyError(name)
+        start, goal, saved = row
+        status, current = self.plan(start, goal)
+        original = [tuple(step) for step in json.loads(saved)]
+        return {"saved": original, "status": status, "current": current,
+                "changed": status != "found" or original != current}
 
     def lookup(self, label):
         row = self.db.execute("SELECT id FROM symbol WHERE label=?", (label,)).fetchone()
@@ -72,13 +115,14 @@ class GraphModel:
 
 
 
-class AxiomGraph:
+class AxiomGraph(EpisodeMemory):
     """Ground, forward proof replay over trusted input facts and immutable bridges."""
 
     def __init__(self, path):
         self.db = sqlite3.connect(path, timeout=10)
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.execute("PRAGMA cache_size=-512")
+        self._init_memory()
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS ax_node(
                 id INTEGER PRIMARY KEY, kind TEXT NOT NULL
@@ -257,11 +301,18 @@ class AxiomGraph:
             if inserted:
                 self.db.execute("UPDATE ax_bridge SET wins=wins+?,losses=losses+? WHERE id=?",
                                 (int(passed), int(not passed), bridge))
+                event = self._append(f"bridge {bridge}", "pass" if passed else "fail",
+                                     context=case_id, source="benchmark", kind="proof", expected="pass",
+                                     verified=True)
             else:
                 old, = self.db.execute("SELECT passed FROM ax_feedback WHERE case_id=? AND bridge=?",
                                        (case_id, bridge)).fetchone()
                 if old != passed:
                     raise ValueError("Conflicting verdict for the same benchmark version")
+
+
+        if inserted:
+            self.working.append(event)
 
 
 def main():
@@ -271,6 +322,14 @@ def main():
     observe = commands.add_parser("observe")
     for field in ("state", "action", "outcome"):
         observe.add_argument(field)
+    observe.add_argument("--expected")
+    observe.add_argument("--source", default="observation")
+    recall = commands.add_parser("recall")
+    recall.add_argument("query", nargs="?", default="")
+    reflect = commands.add_parser("reflect")
+    reflect.add_argument("task")
+    replay = commands.add_parser("replay")
+    replay.add_argument("event", type=int)
     plan = commands.add_parser("plan")
     plan.add_argument("state")
     plan.add_argument("goal")
@@ -278,7 +337,14 @@ def main():
     model = GraphModel(args.db)
     try:
         if args.command == "observe":
-            model.observe(args.state, args.action, args.outcome)
+            model.observe(args.state, args.action, args.outcome,
+                          expected=args.expected, source=args.source)
+        elif args.command == "recall":
+            print(json.dumps(model.recall(args.query), indent=2))
+        elif args.command == "reflect":
+            print(json.dumps(model.reflect(args.task), indent=2))
+        elif args.command == "replay":
+            print(json.dumps(model.replay_episode(args.event)))
         else:
             status, steps = model.plan(args.state, args.goal)
             print(status)
