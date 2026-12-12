@@ -378,13 +378,39 @@ def main():
     use_rule.add_argument("values", nargs="+", type=int)
     commands.add_parser("evaluate-local")
     commands.add_parser("rollback-local").add_argument("run", type=int)
+    dynamics = commands.add_parser("dynamics")
+    actions = dynamics.add_subparsers(dest="operation", required=True)
+    trial = actions.add_parser("demo")
+    trial.add_argument("prefix")
+    for operation in ("rollout", "plan"):
+        parser_step = actions.add_parser(operation)
+        parser_step.add_argument("name")
+        parser_step.add_argument("state", type=int)
+        if operation == "plan":
+            parser_step.add_argument("goal", type=int)
+            parser_step.add_argument("--horizon", type=int, default=8)
+        parser_step.add_argument("controls", type=json.loads, help="JSON list of control pairs")
     lab_cli.configure(commands)
     inquiry_cli.configure(commands)
     args = parser.parse_args()
     engine = AxiomGraph if args.command in ("solve", "acquire", "apply") else GraphModel
     model = engine(args.db)
     try:
-        if args.command == "inquiry":
+        if args.command == "dynamics":
+            from cognition.dynamics import Dynamics
+
+            if args.operation == "demo":
+                from benchmarks.dynamics import run
+
+                result = run(model, args.prefix)
+            elif args.operation == "plan":
+                result = Dynamics(model).plan(
+                    args.name, args.state, args.goal, args.controls, args.horizon
+                )
+            else:
+                result = Dynamics(model).rollout(args.name, args.state, args.controls)
+            print(json.dumps(result, indent=2))
+        elif args.command == "inquiry":
             print(json.dumps(inquiry_cli.execute(model, args), indent=2))
         elif args.command in ("learn-rule", "use-rule"):
             from learning.improvement import Improvement

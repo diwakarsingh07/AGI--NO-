@@ -435,3 +435,67 @@ directly to the verifier. Run the language model only when needed.
 ```sh
 python3 agi_engine.py inquiry chat ./local-model build "Explain what compilation means." --model relations.pt
 ```
+
+## V4 · Active discovery and world models
+
+[Open the CPU experiment in Colab](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_V4.ipynb).
+Python 3.10+ and the standard library are sufficient for this module.
+
+```sh
+python3 -m benchmarks.dynamics
+python3 agi_engine.py dynamics demo trial
+python3 agi_engine.py dynamics rollout trial_transfer 50 '[[12,2],[7,4]]'
+python3 agi_engine.py dynamics plan trial_transfer 50 0 '[[12,2],[7,4],[0,6]]'
+python3 -m unittest test_dynamics
+```
+
+The benchmark uses a disposable database. The CLI demo saves four models to
+jarvis.sqlite3. Use a fresh prefix for each demo. Each action on the file
+model is [bytes requested, bytes appended]. Append happens before reading.
+The planner returns a shortest sequence within the horizon, or null if none
+is found. It simulates actions. Only the benchmark tests the plan on a
+temporary file. No OS automation or neural checkpoint is required.
+
+For a custom experiment, supply a trusted, resettable Python callable.
+Each call receives one state and two controls in the range 0 through 34
+and must return a nonnegative integer up to 10^9. The callback runs with
+your process permissions. Use disposable fixtures.
+
+```python
+from agi_engine import GraphModel
+from cognition.dynamics import Dynamics
+graph = GraphModel("capacity.sqlite3")
+try:
+    lab = Dynamics(graph)
+    result = lab.learn("buffer", ["used", "incoming", "capacity"],
+                       lambda used, incoming, capacity: min(used + incoming, capacity))
+    print(result)
+    if result["accepted"]:
+        print(lab.rollout("buffer", 8, [[7, 10], [12, 30]]))
+finally:
+    graph.db.close()
+```
+
+The learner considers expressions with up to three operations drawn from
+addition, subtraction, minimum and maximum over three inputs and zero.
+It keeps one representative per distinct output vector on 43 candidate
+experiments. For each possible probe x it counts how many remaining
+hypotheses predict each value y. Minimizing sum_y count(x,y)^2 minimizes
+the expected number of survivors under a uniform prior over signatures.
+Models persist with their trial log, provenance and an episodic record.
+
+By default the learner tries up to 16 recent models, testing both control
+orders. Pass prior=None for a cold start or a model name for controlled
+transfer. The benchmark names the queue as the only prior so the cold file
+fit cannot leak into transfer. Both paths require 12 validation comparisons.
+Failed validation of a prior triggers a fresh search with a disjoint validation
+set and rechecking of every observation. The probe budget excludes validation.
+The calls count includes all learning and validation observations and excludes
+the later trajectory tests. Cached source learning has its own cost.
+
+The file and queue share a recurrence by construction. The changed queue
+processes old jobs before admitting new jobs. The evaluation uses 32 fixed
+12-step trajectories per model with larger controls, feeding predictions
+back into the model. Finite tests can miss thresholds outside the probe
+range. The notebook demonstrates such a failure. These small deterministic
+tasks do not establish general reasoning or safe control of real systems.
