@@ -285,3 +285,82 @@ Each seed uses an isolated database. The sequence benchmark learns from
 lengths 0 through 5, checks four additional sequences, then scores lengths
 100 through 299. These are synthetic results within explicit model classes.
 Neither experiment updates Transformer weights.
+
+## Learning from local measurements
+
+Use Linux, Python 3.10+ and CPU PyTorch 2.6+ for the neural experiment.
+Start with a fresh database to reproduce the first three cycles.
+
+```sh
+python3 agi_engine.py --db experience.sqlite3 grow --cycles 3
+python3 agi_engine.py --db experience.sqlite3 evaluate-local
+python3 -m benchmarks.local_transfer --db experience.sqlite3
+python3 agi_engine.py --db experience.sqlite3 estimate write 1200 100 25
+```
+
+Each bounded cycle collects 96 independent input tuples per task and replays
+up to 32 difficult training cases. The drivers use disposable files,
+in-memory SQLite tables, and generated uncompressed WAV data. The task inputs
+in order and the measured outputs are
+
+| Task | Inputs | Measurement |
+| --- | --- | --- |
+| write | initial size, offset, positive write length | file size in bytes after pwrite |
+| page | row count, offset, limit | rows returned by SQLite |
+| pcm | frame count, channels, sample width in bytes | bytes read from the WAV payload |
+
+A 1,217-parameter regression network per task starts from the last accepted
+weights. On the first cycle the reference is the training median. A
+candidate replaces its reference if mean absolute error drops by more than
+1% and worst error does not increase on 64 validation cases. This comparison
+is local to that sample. The split generator reserves disjoint first-input
+values for training, validation and test. Validation samples can recur
+across cycles. The test suite compares the first and active checkpoints
+on the same 128 cases per task and reports extrapolation on 64 larger cases.
+Use the same run ID when comparing repeated evaluations.
+
+Separately, the rule search builds integer expressions using zero, input
+fields, addition, subtraction, multiplication, minimum and maximum. A
+formula must match training and validation measurements exactly. It can
+still fail on new data. Estimate prefers the accepted formula, falling
+back to the neural head within the generator's training range. It reports
+null when neither is available. The extrapolation benchmark deliberately
+scores the raw network outside that range.
+
+The transfer benchmark tries variable permutations from learned expressions
+on 16 real file reads, verifies on another 16, then tests on 128 untouched
+reads. Its field order is requested length, position, file size. This
+tests a shared numerical relationship across operations. Input fields
+and measurement drivers are supplied by the experimenter.
+
+The CLI runs one CPU thread. The three small networks train independently
+of the language Transformer. Checkpoints, replay data, and scores commit
+together in the chosen SQLite database. Keep this file to resume. To move
+to the parent of active run 3 use
+`python3 agi_engine.py --db experience.sqlite3 rollback-local 3`.
+The expected ID prevents a stale rollback. Old checkpoints occupy disk until
+you retire the database. Learning runs only when invoked.
+
+### New measurement sources
+
+Save integer examples in a JSON file such as area.json.
+
+```json
+{
+  "fields":["height","width"],
+  "source":"rectangle measurements",
+  "train":[[[1,4],4],[[3,2],6],[[7,5],35],[[0,9],0]],
+  "check":[[[2,3],6],[[2,9],18],[[4,4],16],[[5,6],30]]
+}
+```
+
+```sh
+python3 agi_engine.py --db experience.sqlite3 learn-rule area area.json
+python3 agi_engine.py --db experience.sqlite3 use-rule area 50 32
+```
+
+These two commands run without PyTorch. The learner tries prior formulas
+and input bindings before searching for new expressions. It accepts one
+to five fields and 4 to 256 distinct input rows per split. A conflicting
+check rejects the candidate. Use a fresh name for each version. The caller
+provides measurements and decides which examples stay outside training.

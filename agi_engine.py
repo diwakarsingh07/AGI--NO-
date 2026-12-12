@@ -362,12 +362,60 @@ def main():
     simulate.add_argument("state")
     simulate.add_argument("actions", nargs="+")
     commands.add_parser("consolidate")
+    grow = commands.add_parser(
+        "grow", help="Run local learning cycles on measured data"
+    )
+    grow.add_argument("--cycles", type=int, default=1)
+    grow.add_argument("--steps", type=int, default=250)
+    estimate = commands.add_parser("estimate")
+    estimate.add_argument("task", choices=("write", "page", "pcm"))
+    estimate.add_argument("values", nargs=3, type=int)
+    learn_rule = commands.add_parser("learn-rule")
+    learn_rule.add_argument("name")
+    learn_rule.add_argument("file")
+    use_rule = commands.add_parser("use-rule")
+    use_rule.add_argument("name")
+    use_rule.add_argument("values", nargs="+", type=int)
+    commands.add_parser("evaluate-local")
+    commands.add_parser("rollback-local").add_argument("run", type=int)
     lab_cli.configure(commands)
     args = parser.parse_args()
     engine = AxiomGraph if args.command in ("solve", "acquire", "apply") else GraphModel
     model = engine(args.db)
     try:
-        if args.command == "lab":
+        if args.command in ("learn-rule", "use-rule"):
+            from learning.improvement import Improvement
+            from learning.measured_rules import MeasuredRules, load_data
+
+            rules = MeasuredRules(Improvement(model))
+            if args.command == "learn-rule":
+                print(json.dumps(rules.learn(args.name, load_data(args.file))))
+            else:
+                print(json.dumps(rules.predict(args.name, args.values)))
+        elif args.command in ("grow", "estimate", "evaluate-local", "rollback-local"):
+            from learning.improvement import Improvement
+
+            learner = Improvement(model)
+            if args.command == "rollback-local":
+                print(json.dumps(learner.rollback(args.run)))
+                return
+            try:
+                import torch
+            except ImportError as error:
+                raise ValueError(
+                    "Install PyTorch for the neural learning commands"
+                ) from error
+            torch.set_num_threads(1)
+            if args.command == "grow":
+                if not 1 <= args.cycles <= 20:
+                    raise ValueError("Choose 1..20 cycles")
+                for _ in range(args.cycles):
+                    print(json.dumps(learner.cycle(args.steps)), flush=True)
+            elif args.command == "estimate":
+                print(json.dumps(learner.estimate(args.task, args.values)))
+            else:
+                print(json.dumps(learner.evaluate(), indent=2))
+        elif args.command == "lab":
             print(json.dumps(lab_cli.execute(model, args), indent=2))
         elif args.command == "solve":
             from cognition.reasoning import solve
