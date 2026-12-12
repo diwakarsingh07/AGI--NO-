@@ -125,3 +125,72 @@ four-edge test chains with separate entity prefixes. Scores measure exact
 answers on this synthetic task. The neural proposal is compared against
 the symbolic answer and recorded as an episode. Neural weights change only
 during explicit training. No checkpoint ships in the repository.
+
+## Learning action rules from experiments
+
+Use Python 3.10+ and run from the repository root. This lab uses SQLite and
+the standard library. The filesystem experiment performs real file creation
+and hard linking inside disposable temporary directories. The names of the
+three actions refer to local files, with no external publishing.
+
+```sh
+python3 agi_engine.py --db lab.sqlite3 lab files-demo
+python3 agi_engine.py --db lab.sqlite3 lab inspect local-files-v1 stage
+python3 agi_engine.py --db lab.sqlite3 lab history local-files-v1 stage
+python3 agi_engine.py --db lab.sqlite3 lab plan local-files-v1 000 111
+python3 -m benchmarks.foundations --seeds 10
+python3 -m unittest -v
+```
+
+Each experiment has a stable ordered list of one to six binary sensors. A
+candidate action sets or clears one sensor when zero, one or two other
+sensors meet learned conditions. This hypothesis language is supplied by
+the programmer. The learner receives sensor readings and action names.
+It discovers the target, value and conditions by eliminating incompatible
+candidates. An identified rule is unique within this language under the
+assumption of deterministic, stationary observations.
+
+### Connect a resettable simulator or driver
+
+```sh
+python3 agi_engine.py --db lab.sqlite3 lab register sample power ready
+python3 agi_engine.py --db lab.sqlite3 lab inspect sample start
+python3 agi_engine.py --db lab.sqlite3 lab observe sample start 10 10 11 --source example --version 1
+python3 agi_engine.py --db lab.sqlite3 lab predict sample start 00
+```
+
+The sample trial illustrates the input format. For a real experiment,
+use the probe returned by inspect. Reset to that state for two independent
+trials, once without the action and once with it. Pass the start state,
+no-action result, action result, source and inspected version to observe.
+Repeat until identified or unsupported. External drivers are responsible
+for honest readings and controlling other causes. A drifting control
+rejects the trial. Predictions return null on disagreement. Only uniquely
+identified rules participate in shortest-path planning. The lab plan command
+returns proposed actions and predicted states for the caller to verify.
+
+Trials and their journal entries commit together. A counterexample that
+eliminates all current candidates starts a new version from that reading.
+Earlier versions stay in history and drop out of planning and transfer.
+Multi-bit effects quarantine an action as unsupported. Sensor noise can
+trigger mistaken revisions. Register a new domain for changed sensor layouts.
+Experiment records survive episode retention.
+
+### What the comparison measures
+
+Each seed generates ten four-switch panels with fresh sensor names, action
+names and dependency order. The first three panels supply experience.
+On later panels the adaptive strategy weights each surviving rule by one
+plus the number of identified rules in other panels sharing its output
+value and condition polarities. It chooses the probe minimizing the sum of
+squared outcome bucket weights. Uniform selection uses the same algorithm
+with all weights equal to one. This is a simple learned prior over experiments.
+Both strategies continue until a unique rule remains.
+
+Probe counts cover the seven evaluation panels per seed. The evaluator
+checks each action on every state it did not probe, so the denominators can
+differ. It also executes each composed plan against the simulator.
+All panels share a family of positive switch dependencies. Test results
+therefore measure transfer within that family. The simulator contains the
+true dynamics, while the inference code receives only trial outcomes.
+The experiment trains no Transformer weights.

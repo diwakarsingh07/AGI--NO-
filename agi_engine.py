@@ -5,6 +5,7 @@ import math
 import re
 import sqlite3
 from heapq import heappop, heappush
+from cognition import lab_cli
 from episodic import EpisodeMemory
 from metacognition import DecisionMonitor
 
@@ -361,11 +362,14 @@ def main():
     simulate.add_argument("state")
     simulate.add_argument("actions", nargs="+")
     commands.add_parser("consolidate")
+    lab_cli.configure(commands)
     args = parser.parse_args()
     engine = AxiomGraph if args.command in ("solve", "acquire", "apply") else GraphModel
     model = engine(args.db)
     try:
-        if args.command == "solve":
+        if args.command == "lab":
+            print(json.dumps(lab_cli.execute(model, args), indent=2))
+        elif args.command == "solve":
             from cognition.reasoning import solve
             print(json.dumps(solve(model, args.prompt, args.checkpoint)))
         elif args.command == "acquire":
