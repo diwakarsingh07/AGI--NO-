@@ -644,3 +644,82 @@ test or --device cuda on a GPU. --resume FILE restores compatible weights
 and vocabulary with a fresh optimizer. The destination must be new.
 The best candidate is saved only if validation loss improves. The supplied
 1482 training tokens exercise the pipeline and cannot train a fluent model.
+
+## V7 pilot · Evidence retrieval and answer selection
+
+[Run the V7 development notebook](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_V7.ipynb).
+The notebook trains a small selector on CPU and exports the weights and
+development report. The 33M comparison is optional. No cloud inference API
+or live browser is used.
+
+### Reproduce the experiment
+
+```sh
+python3 -m benchmarks.research
+python3 -m benchmarks.research --selector --out development.json
+python3 -m benchmarks.perturb
+python3 -m unittest discover
+```
+
+The first command requires Python 3.10+ on Linux and SQLite FTS5. Install
+PyTorch for the selector or decoder. Use a fresh output filename. To compare
+the earlier decoder, train it as in V6.5 and pass its checkpoint.
+
+```sh
+python3 -m neural.reading examples/reading/train examples/reading/validation reading.pt --steps 50
+python3 -m benchmarks.research --selector --checkpoint reading.pt --out comparison.json
+```
+
+Each synthetic split contains 40 direct, 30 two-hop, 15 conflicting and
+15 missing questions across four domains. The generator assigns labels.
+No independent human review has been performed. Development and final
+questions use different subject names, source passages and phrasing.
+The final split is reproducible and public. Reserve --split final until
+the system is frozen. Do not use results from that run for tuning.
+Report files contain the answer key.
+
+The evidence score requires every supporting passage within the top five
+for the 70 direct and two-hop questions. Supplied context includes
+distractors. The rule score requires the correct answer and source IDs for
+all required facts. Missing cases reward abstention. Neural scores use
+exact answers without a citation requirement. Decoder outputs are greedy,
+stripped, case-insensitive and limited to 12 tokens. Process peak RAM
+includes all loaded models. CPU latency here is not an i3 measurement.
+
+| Development mode | Complete evidence /70 | Rules /100 | Selector /100 | V6.5 decoder /100 |
+|---|---:|---:|---:|---:|
+| No evidence | 0 | 15 | 15 | 0 |
+| Supplied passages | 70 | 100 | 100 | 0 |
+| SQLite keyword search | 52 | 82 | 82 | 0 |
+| Search following shared names | 70 | 100 | 100 | 0 |
+
+The rule reader was tuned on these templates. The 1,723-parameter neural
+selector uses seven hand-engineered overlap features and learns from 4,096
+synthetic examples. It chooses a name, UNKNOWN or CONFLICT. The earlier
+selector trained on 2,048 simple records scored 30/120 on perturbations.
+Training with extra branches and missing and contradictory second links
+raised this to 120/120. Those are four diagnostic patterns with 30 renamed
+examples each, used during development. None of these scores establishes
+general language comprehension. The 33M checkpoint had only 1,482 tokens
+of pretraining and was never tuned to this answer format.
+
+### Use local saved pages
+
+```sh
+python3 -m neural.selector selector.pt
+printf '%s\n' 'The owner of River is Jade.' 'Jade lists Oslo as its office.' > project-demo.txt
+python3 agi_engine.py research lab import project-demo.txt
+python3 agi_engine.py research lab ask "What is the office of the owner of River?" --selector selector.pt
+```
+
+Omit the selector option for a standard-library run. Import UTF-8 TXT or
+HTML up to 2 MB. An optional --url records a user-supplied attribution
+without visiting the address. The index stores import time and a digest
+of normalized passages. Reimporting the same origin replaces its entries.
+Identical normalized content within a scope is rejected under another origin.
+The HTML parser ignores common script and navigation elements. No page code
+is executed. Check that the extracted text and attribution are accurate.
+Answers are limited to retrieved records. A missed source can hide a conflict.
+The parser expects relations like the two examples above, with capitalized
+single-word names. For arbitrary prose inspect the retrieved passages.
+The selector is a separate proposal and never overrides the cited result.

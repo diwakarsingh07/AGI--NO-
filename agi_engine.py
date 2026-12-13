@@ -390,7 +390,9 @@ def main():
             parser_step.add_argument("goal", type=int)
             parser_step.add_argument("--horizon", type=int, default=8)
         parser_step.add_argument("controls", type=json.loads, help="JSON list of control pairs")
-    from cognition import knowledge_cli
+    from cognition import knowledge_cli, research
+
+    research.configure(commands)
 
     knowledge_cli.configure(commands)
     talk = commands.add_parser("talk", help="Scoped order and size dialogue")
@@ -402,7 +404,9 @@ def main():
     engine = AxiomGraph if args.command in ("solve", "acquire", "apply") else GraphModel
     model = engine(args.db)
     try:
-        if args.command == "knowledge":
+        if args.command == "research":
+            print(json.dumps(research.execute(model, args), indent=2, ensure_ascii=False))
+        elif args.command == "knowledge":
             print(json.dumps(knowledge_cli.execute(model, args), indent=2, ensure_ascii=False))
         elif args.command == "talk":
             from cognition.dialogue import Dialogue
