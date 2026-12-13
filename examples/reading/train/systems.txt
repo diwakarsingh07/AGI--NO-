@@ -1,0 +1,5 @@
+A process reads input, transforms it, and writes a result. A queue lets the producer add work while a consumer is busy. When new jobs arrive faster than the consumer finishes them, the queue grows. Limiting the queue bounds its memory use. A full queue forces the producer to wait or discard a job.
+
+An index maps a search term to the records containing that term. An index can make a lookup faster at the cost of additional storage. When a record changes, its old index entries must be updated too. A stale entry may point to a record that no longer contains the term.
+
+A checkpoint saves the parameters of a model. The vocabulary maps words to token identifiers. Reusing the weights requires keeping that mapping consistent. A different vocabulary may assign a familiar identifier to a different word.

@@ -587,3 +587,60 @@ convention inferred from one example. It can misinterpret an unrelated verb.
 Use "Forget phrase zorks" to remove the mapping. Facts remain until corrected.
 No neural weights change. The benchmark covers hand-authored grammar cases
 and does not establish comprehension of arbitrary English.
+
+## V6.5 · Learn a graph path and read local documents
+
+[Open in Colab](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_V65.ipynb).
+For local graph and text search use Python 3.10+ with SQLite FTS5.
+
+```sh
+python3 -m benchmarks.knowledge
+python3 agi_engine.py knowledge study read examples/reading/train/systems.txt
+python3 agi_engine.py knowledge study ask "Why does a queue grow?"
+python3 agi_engine.py knowledge study record "Studio Four" produced Delta credits
+python3 agi_engine.py knowledge study record "Studio Four" "based in" Summit directory
+python3 agi_engine.py knowledge study record "Studio Four" "based in" Ridge revised --replace Summit
+```
+
+Pass arbitrary subject, relation, object and source strings to record. A
+lesson is a JSON object with name, examples and checks. Each row contains
+a question, the exact known subject in that question, and the expected
+answer. See benchmarks/knowledge.py for a complete fictional example.
+Use `python3 agi_engine.py knowledge study learn lesson.json` after recording
+the underlying facts. A concept needs 2–32 worked examples and 1–32 checks
+using disjoint subjects. A unique common path of up to three directed or
+reverse links must produce a single correct answer for each row. A correction
+can invalidate the path. The next query checks support again. The graph
+returns source records, which can themselves be incorrect. Keep a scope
+under 4097 claims. Search has a budget of 10000 edge visits per traversal.
+
+Document search returns excerpts, without converting text into assertions.
+Reimporting the same source name replaces its passages in that scope. Use
+up to two million characters per source. Optional ask flags are as follows.
+
+- `--encoder DIR` uses a local mean-pooled sentence model. Tested with
+  sentence-transformers/all-MiniLM-L6-v2. It ranks up to 128 recent chunks
+  alongside lexical retrieval and suggests alternate wording. Review it
+  and ask again. Similarities are heuristic scores.
+- `--chat DIR` uses a local instruction model such as
+  HuggingFaceTB/SmolLM2-135M-Instruct. Both pretrained options use
+  Transformers 4.57.3 and local safetensors. Free-form drafts can be wrong.
+- `--decoder FILE` uses your own PyTorch decoder instead. No draft is
+  stored as evidence. A repeated five-word phrase filter can miss errors.
+
+### Document training
+
+```sh
+python3 -m neural.reading examples/reading/train examples/reading/validation reading.pt --steps 50
+python3 -m unittest discover
+```
+
+Use PyTorch 2.6+ for the neural paths. Replace the toy files with UTF-8
+documents you have permission to use, in separate folders of up to 8 MB
+each. Validation documents must be independent of training. The loader
+checks for repeated normalized paragraphs, but cannot detect all leakage.
+The default initializes the existing 33M decoder. Use --tiny for a smoke
+test or --device cuda on a GPU. --resume FILE restores compatible weights
+and vocabulary with a fresh optimizer. The destination must be new.
+The best candidate is saved only if validation loss improves. The supplied
+1482 training tokens exercise the pipeline and cannot train a fluent model.

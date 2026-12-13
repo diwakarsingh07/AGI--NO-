@@ -1,0 +1,3 @@
+A planner compares several possible actions before it chooses one. Each action changes the current state. When the measured state differs from the predicted state, the planner should check the evidence again. An earlier prediction may depend on an assumption that has changed.
+
+A student wants to identify the shape of a hidden object by measuring its shadow. The shadow appears circular from one direction. A second view may distinguish a ball from a cylinder. The first observation was consistent with either explanation.

@@ -1,0 +1,5 @@
+An arithmetic sequence has a constant difference between consecutive terms. Starting at three and adding four gives three, seven, eleven, and fifteen. The fifth term is nineteen. Reversing a finite arithmetic sequence changes the sign of the common difference.
+
+A counterexample is a case that contradicts a universal claim. The number two contradicts the claim that every prime number is odd. A thousand positive examples cannot erase that contradiction. A useful experiment tests the point at which two candidate explanations disagree.
+
+If a rectangle has width four and length six, its area is twenty four square units. Doubling the width doubles the area when the length stays constant. Doubling both dimensions multiplies the area by four.

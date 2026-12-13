@@ -1,0 +1,3 @@
+An observer records which seeds sprout in two trays. One tray is warm and wet. The other is cold and dry. If more seeds sprout in the first tray, the observations alone do not separate the effect of temperature from the effect of moisture. A follow-up experiment varies one factor at a time.
+
+A librarian stores the title and author of each book. A second record links an author to a city. Following both links can identify the city associated with the author of a book. If two people share a name, a separate identifier helps avoid joining unrelated records.
