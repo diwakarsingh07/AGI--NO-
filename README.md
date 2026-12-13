@@ -552,3 +552,38 @@ still require independent investigation of general intelligence.
 6. **Continual learning.** Learn a sequence of tasks and retest earlier ones after each update and restart. Measure retention and rollback.
 7. **Long-horizon planning.** Recover from interrupted plans in isolated simulated environments. Measure completed goals and constraint violations.
 8. **Independent evaluation.** Freeze the agent, run unfamiliar tasks designed by others and report failures, uncertainty, CPU time and peak memory.
+
+## V6 · Comparison dialogue
+
+[Open JARVIS V6 in Colab](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_V6.ipynb).
+Use Python 3.10+ and the standard library. The CLI and Python dialogue
+share the V3 comparison table. Separate scopes isolate unrelated tasks.
+
+```sh
+python3 agi_engine.py talk build "Build comes before Test. Deploy follows Package. Does Build happen before Deploy?"
+python3 agi_engine.py talk build "Yes"
+python3 agi_engine.py talk build "Which comes last, Deploy or Build?"
+python3 agi_engine.py talk build "Learn from Build zorks Deploy."
+python3 agi_engine.py talk build "Scan zorks Publish. Does Publish follow Scan?"
+python3 -m benchmarks.dialogue
+python3 -m unittest test_dialogue
+```
+
+Run the example with a fresh scope. Use single-word case-sensitive names.
+The parser accepts affirmative order and size comparisons, up to 16 sentences,
+and a single final question. Unsupported wording and pronouns require a
+restatement. Input is transactional. A cycle or a rejected clause rolls
+back the whole turn. To reverse an existing direct fact, use a statement
+such as "Correction: Test comes before Build."
+
+A pending question survives restarts. Supply a new comparison or answer
+Yes to the specific missing link. A No requires an explicit comparison
+because ties and incomparability are possible. Cancel drops the question.
+The evidence path is checked against stored observations, which can be wrong.
+
+Learn from assigns a phrase to one of four comparisons using an example
+that already has a known direction in exactly one domain. This is a scoped
+convention inferred from one example. It can misinterpret an unrelated verb.
+Use "Forget phrase zorks" to remove the mapping. Facts remain until corrected.
+No neural weights change. The benchmark covers hand-authored grammar cases
+and does not establish comprehension of arbitrary English.

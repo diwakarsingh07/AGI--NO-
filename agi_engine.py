@@ -390,13 +390,20 @@ def main():
             parser_step.add_argument("goal", type=int)
             parser_step.add_argument("--horizon", type=int, default=8)
         parser_step.add_argument("controls", type=json.loads, help="JSON list of control pairs")
+    talk = commands.add_parser("talk", help="Scoped order and size dialogue")
+    talk.add_argument("scope")
+    talk.add_argument("text")
     lab_cli.configure(commands)
     inquiry_cli.configure(commands)
     args = parser.parse_args()
     engine = AxiomGraph if args.command in ("solve", "acquire", "apply") else GraphModel
     model = engine(args.db)
     try:
-        if args.command == "dynamics":
+        if args.command == "talk":
+            from cognition.dialogue import Dialogue
+
+            print(json.dumps(Dialogue(model).turn(args.scope, args.text), indent=2))
+        elif args.command == "dynamics":
             from cognition.dynamics import Dynamics
 
             if args.operation == "demo":
