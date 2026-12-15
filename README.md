@@ -1,5 +1,9 @@
 # JARVIS graph learning prototype
 
+**V7.1 offline reasoning** · [Local commands, tests and limits](examples/v7/README.md) · [Run in Colab](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_V71.ipynb)
+
+The V7 pilot section below describes the earlier baseline. V7.1 adds ordered paths, learned phrasings, numeric rule transfer and source rollback. The public final split was scored after freezing the core.
+
 Python 3 and SQLite 3.25+ on Linux. Run offline from this directory.
 
 ```sh

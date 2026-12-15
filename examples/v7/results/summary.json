@@ -1,0 +1,324 @@
+{
+  "code": "9232f1f5f088e7c3330b6a186610f4f3f5f0b64f",
+  "dev": {
+    "split": "dev",
+    "fingerprint": "7c134ffbdfc8259a22f1e8000a12da9a7cb7c0be7a3452473f5abc8accd3a91f",
+    "encoder": null,
+    "stats": {
+      "empty": {
+        "supported": 15,
+        "categories": {
+          "direct": 0,
+          "multi": 0,
+          "conflict": 0,
+          "missing": 15
+        },
+        "complete_of_70": 0,
+        "wrong_assertions": 0,
+        "proposal_exact": 15
+      },
+      "supplied": {
+        "supported": 100,
+        "categories": {
+          "direct": 40,
+          "multi": 30,
+          "conflict": 15,
+          "missing": 15
+        },
+        "complete_of_70": 70,
+        "wrong_assertions": 0,
+        "proposal_exact": 100
+      },
+      "keyword": {
+        "supported": 82,
+        "categories": {
+          "direct": 40,
+          "multi": 12,
+          "conflict": 15,
+          "missing": 15
+        },
+        "complete_of_70": 52,
+        "wrong_assertions": 0,
+        "proposal_exact": 82
+      },
+      "expanded": {
+        "supported": 100,
+        "categories": {
+          "direct": 40,
+          "multi": 30,
+          "conflict": 15,
+          "missing": 15
+        },
+        "complete_of_70": 70,
+        "wrong_assertions": 0,
+        "proposal_exact": 100
+      }
+    },
+    "ordered_sha256": "1615d35efed6ecd90f9daa218850c6c3d41877042c2e5fec6090f442bc6fed21",
+    "memory": {
+      "complete_of_30": 30,
+      "revised_of_10": 10,
+      "before_of_100": 100,
+      "retained_of_100": 100,
+      "corrected_of_20": 20,
+      "restored_of_20": 20
+    },
+    "reversal": {
+      "legacy": {
+        "correct": 0,
+        "both": 0
+      },
+      "121": {
+        "correct": 60,
+        "both": 30
+      },
+      "122": {
+        "correct": 60,
+        "both": 30
+      },
+      "123": {
+        "correct": 60,
+        "both": 30
+      },
+      "124": {
+        "correct": 60,
+        "both": 30
+      },
+      "125": {
+        "correct": 60,
+        "both": 30
+      }
+    }
+  },
+  "public": {
+    "split": "final",
+    "fingerprint": "976c6c9e1b8e306e19158058e71c4259a98235302840c71d7a6d7194b65bf7e4",
+    "encoder": null,
+    "stats": {
+      "empty": {
+        "supported": 15,
+        "categories": {
+          "direct": 0,
+          "multi": 0,
+          "conflict": 0,
+          "missing": 15
+        },
+        "complete_of_70": 0,
+        "wrong_assertions": 0,
+        "proposal_exact": 15
+      },
+      "supplied": {
+        "supported": 100,
+        "categories": {
+          "direct": 40,
+          "multi": 30,
+          "conflict": 15,
+          "missing": 15
+        },
+        "complete_of_70": 70,
+        "wrong_assertions": 0,
+        "proposal_exact": 100
+      },
+      "keyword": {
+        "supported": 82,
+        "categories": {
+          "direct": 40,
+          "multi": 12,
+          "conflict": 15,
+          "missing": 15
+        },
+        "complete_of_70": 52,
+        "wrong_assertions": 0,
+        "proposal_exact": 82
+      },
+      "expanded": {
+        "supported": 100,
+        "categories": {
+          "direct": 40,
+          "multi": 30,
+          "conflict": 15,
+          "missing": 15
+        },
+        "complete_of_70": 70,
+        "wrong_assertions": 0,
+        "proposal_exact": 100
+      }
+    },
+    "ordered_sha256": "1615d35efed6ecd90f9daa218850c6c3d41877042c2e5fec6090f442bc6fed21"
+  },
+  "transfer": {
+    "long_paths": {
+      "counts": {
+        "3": {
+          "total": 60,
+          "verified": 60,
+          "proposal": 60
+        },
+        "4": {
+          "total": 60,
+          "verified": 60,
+          "proposal": 60
+        },
+        "5": {
+          "total": 60,
+          "verified": 60,
+          "proposal": 60
+        },
+        "6": {
+          "total": 60,
+          "verified": 60,
+          "proposal": 60
+        }
+      },
+      "failures": []
+    },
+    "transfer": {
+      "correct": 120,
+      "total": 120,
+      "rules": [
+        {
+          "status": "learned",
+          "name": "rule_a",
+          "operation": "add",
+          "left": "offset",
+          "right": "record.weight"
+        },
+        {
+          "status": "learned",
+          "name": "rule_b",
+          "operation": "subtract",
+          "left": "record.weight",
+          "right": "offset"
+        },
+        {
+          "status": "learned",
+          "name": "rule_c",
+          "operation": "multiply",
+          "left": "offset",
+          "right": "record.weight"
+        },
+        {
+          "status": "learned",
+          "name": "rule_d",
+          "operation": "divide",
+          "left": "record.weight",
+          "right": "offset"
+        },
+        {
+          "status": "learned",
+          "name": "rule_e",
+          "operation": "min",
+          "left": "offset",
+          "right": "record.weight"
+        },
+        {
+          "status": "learned",
+          "name": "rule_f",
+          "operation": "max",
+          "left": "offset",
+          "right": "record.weight"
+        }
+      ],
+      "from_scratch": [
+        "learned",
+        "ambiguous",
+        "learned",
+        "learned",
+        "ambiguous",
+        "ambiguous"
+      ],
+      "reuse_two_examples": [
+        "learned",
+        "learned",
+        "learned",
+        "learned",
+        "ambiguous",
+        "learned"
+      ],
+      "adapted": [
+        {
+          "status": "learned",
+          "name": "new_a",
+          "operation": "add",
+          "left": "capacity",
+          "right": "flight.cargo"
+        },
+        {
+          "status": "learned",
+          "name": "new_b",
+          "operation": "subtract",
+          "left": "flight.cargo",
+          "right": "capacity"
+        },
+        {
+          "status": "learned",
+          "name": "new_c",
+          "operation": "multiply",
+          "left": "capacity",
+          "right": "flight.cargo"
+        },
+        {
+          "status": "learned",
+          "name": "new_d",
+          "operation": "divide",
+          "left": "flight.cargo",
+          "right": "capacity"
+        },
+        {
+          "status": "learned",
+          "name": "new_e",
+          "operation": "min",
+          "left": "capacity",
+          "right": "flight.cargo"
+        },
+        {
+          "status": "learned",
+          "name": "new_f",
+          "operation": "max",
+          "left": "capacity",
+          "right": "flight.cargo"
+        }
+      ],
+      "failures": []
+    }
+  },
+  "wording": [
+    {
+      "pattern": "What is the office of the manager of {name}?",
+      "before": 10,
+      "after": 10,
+      "cases": 10
+    },
+    {
+      "pattern": "Find {name}'s manager's office.",
+      "before": 10,
+      "after": 10,
+      "cases": 10
+    },
+    {
+      "pattern": "Where does the manager of {name} work?",
+      "before": 0,
+      "after": 10,
+      "cases": 10
+    },
+    {
+      "pattern": "Which office does {name}'s manager use?",
+      "before": 0,
+      "after": 10,
+      "cases": 10
+    },
+    {
+      "pattern": "Can you tell me where the manager of {name} is based?",
+      "before": 0,
+      "after": 10,
+      "cases": 10
+    }
+  ],
+  "profile_latest": {
+    "reopen_ms": 0.6850639999811392,
+    "first_ms": 2.2858890000065912,
+    "p95_ms": 1.2954149999870879,
+    "process_peak_mib": 16.25,
+    "correct": 100
+  }
+}
