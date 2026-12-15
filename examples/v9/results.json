@@ -1,0 +1,148 @@
+{
+  "rules": {
+    "seed": 17321,
+    "worlds": 100,
+    "distinct_source_functions": 73,
+    "scores": {
+      "source_unseen": {
+        "total": 400,
+        "correct": 271,
+        "wrong": 0,
+        "abstained": 129
+      },
+      "matched_transfer": {
+        "total": 900,
+        "correct": 699,
+        "wrong": 0,
+        "abstained": 201
+      },
+      "matched_target_only": {
+        "total": 900,
+        "correct": 98,
+        "wrong": 0,
+        "abstained": 802
+      },
+      "matched_majority": {
+        "total": 900,
+        "correct": 540,
+        "wrong": 360,
+        "abstained": 0
+      },
+      "changed_transfer": {
+        "total": 900,
+        "correct": 75,
+        "wrong": 42,
+        "abstained": 783
+      },
+      "changed_target_only": {
+        "total": 900,
+        "correct": 55,
+        "wrong": 0,
+        "abstained": 845
+      },
+      "changed_majority": {
+        "total": 900,
+        "correct": 841,
+        "wrong": 59,
+        "abstained": 0
+      },
+      "mismatch_transfer": {
+        "total": 900,
+        "correct": 89,
+        "wrong": 49,
+        "abstained": 762
+      },
+      "mismatch_target_only": {
+        "total": 900,
+        "correct": 49,
+        "wrong": 7,
+        "abstained": 844
+      },
+      "mismatch_majority": {
+        "total": 900,
+        "correct": 548,
+        "wrong": 352,
+        "abstained": 0
+      }
+    }
+  },
+  "language": {
+    "correct": 7,
+    "abstained": 5,
+    "total": 12,
+    "rows": [
+      {
+        "question": "Where does the boss of River work?",
+        "expected": "Annex",
+        "answer": "Annex",
+        "status": "complete"
+      },
+      {
+        "question": "Who manages the office of River?",
+        "expected": "Luca",
+        "answer": "Luca",
+        "status": "complete"
+      },
+      {
+        "question": "Who supervises River's office?",
+        "expected": "Luca",
+        "answer": "Luca",
+        "status": "complete"
+      },
+      {
+        "question": "Where is the office of the boss of River based?",
+        "expected": "Oslo",
+        "answer": "Oslo",
+        "status": "complete"
+      },
+      {
+        "question": "What is the city of River's boss's office?",
+        "expected": "Oslo",
+        "answer": "Oslo",
+        "status": "complete"
+      },
+      {
+        "question": "Where does River\u2019s boss work?",
+        "expected": "Annex",
+        "answer": "Annex",
+        "status": "complete"
+      },
+      {
+        "question": "Where is River's boss's office based?",
+        "expected": "Oslo",
+        "answer": "Oslo",
+        "status": "complete"
+      },
+      {
+        "question": "What is the city of the office of River's boss?",
+        "expected": "Oslo",
+        "answer": "UNKNOWN",
+        "status": "ambiguous_parse"
+      },
+      {
+        "question": "Who runs River's office?",
+        "expected": "Luca",
+        "answer": "UNKNOWN",
+        "status": "unknown_expression"
+      },
+      {
+        "question": "Where does River's manager work?",
+        "expected": "Annex",
+        "answer": "UNKNOWN",
+        "status": "unknown_expression"
+      },
+      {
+        "question": "In which city is the office of the boss of River?",
+        "expected": "Oslo",
+        "answer": "UNKNOWN",
+        "status": "unknown_expression"
+      },
+      {
+        "question": "Where is the workplace of River's boss based?",
+        "expected": "Oslo",
+        "answer": "UNKNOWN",
+        "status": "unknown_expression"
+      }
+    ]
+  }
+}

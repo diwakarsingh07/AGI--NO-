@@ -1,0 +1,86 @@
+{
+  "examples": [
+    [
+      "the boss of Aria",
+      "Bea"
+    ],
+    [
+      "the boss of Cyra",
+      "Dion"
+    ],
+    [
+      "Aria's boss",
+      "Bea"
+    ],
+    [
+      "Cyra's boss",
+      "Dion"
+    ],
+    [
+      "Who manages Aria?",
+      "Bea"
+    ],
+    [
+      "Who manages Cyra?",
+      "Dion"
+    ],
+    [
+      "Who supervises Aria?",
+      "Bea"
+    ],
+    [
+      "Who supervises Cyra?",
+      "Dion"
+    ],
+    [
+      "Where does Aria work?",
+      "East"
+    ],
+    [
+      "Where does Cyra work?",
+      "West"
+    ],
+    [
+      "the office of Aria",
+      "East"
+    ],
+    [
+      "the office of Cyra",
+      "West"
+    ],
+    [
+      "Aria's office",
+      "East"
+    ],
+    [
+      "Cyra's office",
+      "West"
+    ],
+    [
+      "Where is Aria based?",
+      "Milan"
+    ],
+    [
+      "Where is Cyra based?",
+      "Lyon"
+    ],
+    [
+      "What is the city of Aria?",
+      "Milan"
+    ],
+    [
+      "What is the city of Cyra?",
+      "Lyon"
+    ]
+  ],
+  "checks": [
+    [
+      "Where does the boss of Vega work?",
+      "Tower"
+    ],
+    [
+      "Who manages Vega's office?",
+      "Nova"
+    ]
+  ]
+}

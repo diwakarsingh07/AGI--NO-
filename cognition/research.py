@@ -277,6 +277,7 @@ class Library:
         ordered=None,
         budget=6,
         induced=False,
+        nested=False,
     ):
         if not 1 <= len(question.strip()) <= 512 or not 1 <= budget <= 6:
             raise ValueError(
@@ -288,7 +289,11 @@ class Library:
         with self.db:
             self.db.execute("BEGIN")
             try:
-                if induced:
+                if nested:
+                    from cognition.nesting import infer
+
+                    answer, trace, status = infer(self, question, budget)
+                elif induced:
                     from cognition.grounded import infer
 
                     answer, trace, status = infer(self, question, budget)
@@ -365,6 +370,8 @@ def configure(commands):
     parser = commands.add_parser("research")
     parser.add_argument("scope")
     actions = parser.add_subparsers(dest="operation", required=True)
+    for name in ("nest", "transfer"):
+        actions.add_parser(name).add_argument("lesson", type=Path)
     load = actions.add_parser("import")
     load.add_argument("file")
     load.add_argument("--url")
@@ -388,6 +395,7 @@ def configure(commands):
     group = ask.add_mutually_exclusive_group()
     group.add_argument("--selector")
     group.add_argument("--ordered")
+    group.add_argument("--nested", action="store_true")
     group.add_argument("--induced", action="store_true")
 
 
@@ -395,6 +403,14 @@ def execute(graph, args):
     lib = Library(graph, args.scope)
     op = args.operation
     try:
+        if op in {"nest", "transfer"}:
+            from cognition.analogies import transfer
+            from cognition.nesting import teach
+
+            if not args.lesson.is_file() or args.lesson.stat().st_size > 65536:
+                raise ValueError("Supply a lesson up to 64 KiB")
+            data = json.loads(args.lesson.read_text(encoding="utf8"))
+            return transfer(data) if op == "transfer" else teach(lib, data)
         if op == "import":
             return lib.ingest(args.file, args.url, args.publisher, args.published)
         if op in {"teach", "apply", "phrase", "discover", "extend"}:
@@ -438,6 +454,7 @@ def execute(graph, args):
             ordered=ordered,
             budget=args.budget,
             induced=args.induced,
+            nested=args.nested,
         )
     except (OSError, ImportError) as e:
         raise ValueError(str(e)) from e

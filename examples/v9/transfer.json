@@ -1,0 +1,111 @@
+{
+  "source": [
+    "sun",
+    "water",
+    "lamp"
+  ],
+  "target": [
+    "cached",
+    "online",
+    "verified"
+  ],
+  "examples": [
+    [
+      {
+        "sun": 0,
+        "water": 0,
+        "lamp": 0
+      },
+      0
+    ],
+    [
+      {
+        "sun": 1,
+        "water": 0,
+        "lamp": 0
+      },
+      0
+    ],
+    [
+      {
+        "sun": 0,
+        "water": 1,
+        "lamp": 0
+      },
+      0
+    ],
+    [
+      {
+        "sun": 1,
+        "water": 1,
+        "lamp": 0
+      },
+      1
+    ],
+    [
+      {
+        "sun": 0,
+        "water": 0,
+        "lamp": 1
+      },
+      1
+    ],
+    [
+      {
+        "sun": 1,
+        "water": 0,
+        "lamp": 1
+      },
+      1
+    ],
+    [
+      {
+        "sun": 0,
+        "water": 1,
+        "lamp": 1
+      },
+      1
+    ],
+    [
+      {
+        "sun": 1,
+        "water": 1,
+        "lamp": 1
+      },
+      1
+    ]
+  ],
+  "support": [
+    [
+      {
+        "cached": 0,
+        "online": 1,
+        "verified": 0
+      },
+      0
+    ],
+    [
+      {
+        "cached": 0,
+        "online": 0,
+        "verified": 1
+      },
+      0
+    ]
+  ],
+  "checks": [
+    [
+      {
+        "cached": 1,
+        "online": 0,
+        "verified": 0
+      },
+      1
+    ]
+  ],
+  "query": {
+    "cached": 0,
+    "online": 1,
+    "verified": 1
+  }
+}
