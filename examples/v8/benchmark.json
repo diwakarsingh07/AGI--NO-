@@ -1,0 +1,51 @@
+{
+  "start": 62820,
+  "worlds": 20,
+  "exact_lexicons": 20,
+  "scores": {
+    "concepts_2": {
+      "total": 240,
+      "supported": 240,
+      "literal_answer": 120,
+      "fixed_anchor_answer": 120,
+      "learned_table_answer": 240,
+      "v71_answer": 0
+    },
+    "concepts_3": {
+      "total": 240,
+      "supported": 240,
+      "literal_answer": 120,
+      "fixed_anchor_answer": 120,
+      "learned_table_answer": 240,
+      "v71_answer": 0
+    },
+    "concepts_4": {
+      "total": 240,
+      "supported": 240,
+      "literal_answer": 120,
+      "fixed_anchor_answer": 120,
+      "learned_table_answer": 240,
+      "v71_answer": 0
+    },
+    "missing": {
+      "total": 80,
+      "supported": 80,
+      "literal_answer": 80,
+      "fixed_anchor_answer": 80,
+      "learned_table_answer": 80,
+      "v71_answer": 80
+    },
+    "conflict": {
+      "total": 80,
+      "supported": 80,
+      "literal_answer": 40,
+      "fixed_anchor_answer": 40,
+      "learned_table_answer": 80,
+      "v71_answer": 0
+    }
+  },
+  "unknown_word_abstentions": 200,
+  "unknown_word_cases": 200,
+  "error_count": 0,
+  "first_errors": []
+}

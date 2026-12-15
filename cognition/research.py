@@ -71,6 +71,7 @@ class Library:
         self.scope = scope
         self.index = Index(db=self.db, scope=scope)
         for ddl in (
+            """research_induced(scope TEXT PRIMARY KEY,model TEXT)""",
             """research_phrase(scope TEXT,pattern TEXT,route TEXT,labels TEXT,PRIMARY KEY(scope,pattern))""",
             """research_source(scope TEXT,origin TEXT,digest TEXT,imported TEXT,
                 PRIMARY KEY(scope,origin), UNIQUE(scope,digest))""",
@@ -267,7 +268,16 @@ class Library:
             "revision": revision,
         }
 
-    def ask(self, question, selector=None, *, vectors=None, ordered=None, budget=6):
+    def ask(
+        self,
+        question,
+        selector=None,
+        *,
+        vectors=None,
+        ordered=None,
+        budget=6,
+        induced=False,
+    ):
         if not 1 <= len(question.strip()) <= 512 or not 1 <= budget <= 6:
             raise ValueError(
                 "Use a question of 1..512 characters and a 1..6 hop budget"
@@ -278,7 +288,12 @@ class Library:
         with self.db:
             self.db.execute("BEGIN")
             try:
-                answer, trace, status = resolve(self, question, budget)
+                if induced:
+                    from cognition.grounded import infer
+
+                    answer, trace, status = infer(self, question, budget)
+                else:
+                    answer, trace, status = resolve(self, question, budget)
             except OverflowError:
                 answer, trace, status = "UNKNOWN", [], "evidence_limit"
             ids = list(dict.fromkeys(s for step in trace for s in step["sources"]))
@@ -329,6 +344,10 @@ class Library:
             "steps": trace,
             "evidence": evidence,
         }
+        if induced and status == "uncertain_order":
+            result["clarification"] = (
+                "Which relationship should I follow first from the named subject?"
+            )
         if selector is not None or ordered is not None:
             # Independent proposal uses retrieval only, never the verified path or IDs.
             docs = [body for _, body in hits]
@@ -351,6 +370,8 @@ def configure(commands):
     load.add_argument("--url")
     load.add_argument("--publisher")
     load.add_argument("--published")
+    actions.add_parser("extend").add_argument("lesson", type=Path)
+    actions.add_parser("discover").add_argument("lesson", type=Path)
     actions.add_parser("phrase").add_argument("lesson", type=Path)
     actions.add_parser("teach").add_argument("lesson", type=Path)
     apply = actions.add_parser("apply")
@@ -367,6 +388,7 @@ def configure(commands):
     group = ask.add_mutually_exclusive_group()
     group.add_argument("--selector")
     group.add_argument("--ordered")
+    group.add_argument("--induced", action="store_true")
 
 
 def execute(graph, args):
@@ -375,14 +397,18 @@ def execute(graph, args):
     try:
         if op == "import":
             return lib.ingest(args.file, args.url, args.publisher, args.published)
-        if op in {"teach", "apply", "phrase"}:
+        if op in {"teach", "apply", "phrase", "discover", "extend"}:
             from cognition.relational_rules import Rules
 
             rules = Rules(lib)
-            if op in {"teach", "phrase"}:
+            if op in {"teach", "phrase", "discover", "extend"}:
                 if not args.lesson.is_file() or args.lesson.stat().st_size > 65536:
                     raise ValueError("Expected a lesson file up to 64 KiB")
                 lesson = json.loads(args.lesson.read_text(encoding="utf8"))
+                if op in ("discover", "extend"):
+                    from cognition.grounded import induce
+
+                    return induce(lib, lesson, extend=op == "extend")
                 return taught(lib, lesson) if op == "phrase" else rules.teach(lesson)
             return rules.apply(args.name, args.subject, json.loads(args.aliases))
         if op == "history":
@@ -406,7 +432,12 @@ def execute(graph, args):
 
             ordered = load(args.ordered)
         return lib.ask(
-            args.question, net, vectors=vectors, ordered=ordered, budget=args.budget
+            args.question,
+            net,
+            vectors=vectors,
+            ordered=ordered,
+            budget=args.budget,
+            induced=args.induced,
         )
     except (OSError, ImportError) as e:
         raise ValueError(str(e)) from e

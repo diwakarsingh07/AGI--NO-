@@ -1,0 +1,203 @@
+{
+  "original": {
+    "correct": 5,
+    "abstained": 7,
+    "total": 12,
+    "rows": [
+      {
+        "question": "Please show River's boss.",
+        "expected": "Jade",
+        "answer": "UNKNOWN",
+        "status": "unseen_word"
+      },
+      {
+        "question": "Find the office of River.",
+        "expected": "Port",
+        "answer": "Port",
+        "status": "complete"
+      },
+      {
+        "question": "Please find River's boss's office.",
+        "expected": "Annex",
+        "answer": "Annex",
+        "status": "complete"
+      },
+      {
+        "question": "What is the boss of the office of River?",
+        "expected": "Luca",
+        "answer": "Luca",
+        "status": "complete"
+      },
+      {
+        "question": "Show the city of the office of the boss of River.",
+        "expected": "Oslo",
+        "answer": "UNKNOWN",
+        "status": "unseen_word"
+      },
+      {
+        "question": "Find River's boss's office's city.",
+        "expected": "Oslo",
+        "answer": "Oslo",
+        "status": "complete"
+      },
+      {
+        "question": "Who supervises River?",
+        "expected": "Jade",
+        "answer": "UNKNOWN",
+        "status": "unseen_word"
+      },
+      {
+        "question": "Where does River's boss work?",
+        "expected": "Annex",
+        "answer": "UNKNOWN",
+        "status": "unseen_word"
+      },
+      {
+        "question": "Tell me River's office.",
+        "expected": "Port",
+        "answer": "UNKNOWN",
+        "status": "unseen_word"
+      },
+      {
+        "question": "Which city is River's boss based in?",
+        "expected": "Oslo",
+        "answer": "UNKNOWN",
+        "status": "unseen_word"
+      },
+      {
+        "question": "Please find the office of River's boss.",
+        "expected": "Annex",
+        "answer": "UNKNOWN",
+        "status": "uncertain_order"
+      },
+      {
+        "question": "Office of the boss of River?",
+        "expected": "Annex",
+        "answer": "Annex",
+        "status": "complete"
+      }
+    ]
+  },
+  "adapted_same_questions": {
+    "correct": 11,
+    "abstained": 1,
+    "total": 12,
+    "rows": [
+      {
+        "question": "Please show River's boss.",
+        "expected": "Jade",
+        "answer": "Jade",
+        "status": "complete"
+      },
+      {
+        "question": "Find the office of River.",
+        "expected": "Port",
+        "answer": "Port",
+        "status": "complete"
+      },
+      {
+        "question": "Please find River's boss's office.",
+        "expected": "Annex",
+        "answer": "Annex",
+        "status": "complete"
+      },
+      {
+        "question": "What is the boss of the office of River?",
+        "expected": "Luca",
+        "answer": "Luca",
+        "status": "complete"
+      },
+      {
+        "question": "Show the city of the office of the boss of River.",
+        "expected": "Oslo",
+        "answer": "Oslo",
+        "status": "complete"
+      },
+      {
+        "question": "Find River's boss's office's city.",
+        "expected": "Oslo",
+        "answer": "Oslo",
+        "status": "complete"
+      },
+      {
+        "question": "Who supervises River?",
+        "expected": "Jade",
+        "answer": "Jade",
+        "status": "complete"
+      },
+      {
+        "question": "Where does River's boss work?",
+        "expected": "Annex",
+        "answer": "Annex",
+        "status": "complete"
+      },
+      {
+        "question": "Tell me River's office.",
+        "expected": "Port",
+        "answer": "Port",
+        "status": "complete"
+      },
+      {
+        "question": "Which city is River's boss based in?",
+        "expected": "Oslo",
+        "answer": "UNKNOWN",
+        "status": "missing"
+      },
+      {
+        "question": "Please find the office of River's boss.",
+        "expected": "Annex",
+        "answer": "Annex",
+        "status": "complete"
+      },
+      {
+        "question": "Office of the boss of River?",
+        "expected": "Annex",
+        "answer": "Annex",
+        "status": "complete"
+      }
+    ]
+  },
+  "additional": {
+    "correct": 3,
+    "abstained": 3,
+    "total": 6,
+    "rows": [
+      {
+        "question": "Show me the boss of River.",
+        "expected": "Jade",
+        "answer": "Jade",
+        "status": "complete"
+      },
+      {
+        "question": "What is the city of the office of River's boss?",
+        "expected": "Oslo",
+        "answer": "Oslo",
+        "status": "complete"
+      },
+      {
+        "question": "Who supervises River's office?",
+        "expected": "Luca",
+        "answer": "Luca",
+        "status": "complete"
+      },
+      {
+        "question": "Where does the boss of River work?",
+        "expected": "Annex",
+        "answer": "UNKNOWN",
+        "status": "uncertain_order"
+      },
+      {
+        "question": "Where is River headquartered?",
+        "expected": "Port",
+        "answer": "UNKNOWN",
+        "status": "unseen_word"
+      },
+      {
+        "question": "Who manages River?",
+        "expected": "Jade",
+        "answer": "UNKNOWN",
+        "status": "unseen_word"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "examples": [
+    ["Who supervises Aria?", "Bea"],
+    ["Please show which person supervises Cyra.", "Dion"],
+    ["Tell me the office for Aria.", "East"],
+    ["Show me Cyra's city.", "Lyon"],
+    ["Where does Aria work?", "East"],
+    ["Show Cyra's work.", "West"],
+    ["What city is Aria based in?", "Milan"]
+  ],
+  "combinations": [
+    ["Office of Aria's boss?", "Cedar"],
+    ["Boss of Cyra's office?", "Nile"]
+  ],
+  "checks": [
+    ["Who supervises Vega?", "Sana"],
+    ["Where does Vega work?", "Hill"]
+  ]
+}

@@ -74,7 +74,14 @@ def follow(question, lookup, budget=MAX_HOPS):
     trace = []
     if not parsed:
         return "UNKNOWN", trace, "unsupported_question"
-    subject, relations = parsed
+    return follow_path(*parsed, lookup, budget)
+
+
+def follow_path(subject, relations, lookup, budget=MAX_HOPS):
+    """Run an ordered relation sequence without parsing or synthesizing a question."""
+    trace = []
+    if not relations:
+        return "UNKNOWN", trace, "no_concept"
     for relation in relations:
         if len(trace) >= budget:
             return "UNKNOWN", trace, "budget"

@@ -1,0 +1,20 @@
+{
+  "examples": [
+    ["Please find Aria's boss.", "Bea"],
+    ["What is the boss of Cyra?", "Dion"],
+    ["Please find Aria's office.", "East"],
+    ["What is the office of Cyra?", "West"],
+    ["Please find Aria's city.", "Milan"],
+    ["What is the city of Cyra?", "Lyon"]
+  ],
+  "combinations": [
+    ["Find Aria's boss's office.", "Cedar"],
+    ["What is the office of the boss of Cyra?", "Elm"],
+    ["Find Cyra's office's boss.", "Nile"],
+    ["What is the boss of the office of Aria?", "Mina"]
+  ],
+  "checks": [
+    ["Please find Vega's boss's office.", "Tower"],
+    ["Find the boss of the office of Vega.", "Nova"]
+  ]
+}
