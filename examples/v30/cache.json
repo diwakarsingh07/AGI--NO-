@@ -1,0 +1,8 @@
+{
+  "base": 0,
+  "controls": ["fresh", "local", "offline", "quiet"],
+  "nodes": ["hit"],
+  "imports": {"hit": ["garden", 1, "growth"]},
+  "budget": 3,
+  "simulator": {"hit": [["fresh", "local"], "0001"]}
+}

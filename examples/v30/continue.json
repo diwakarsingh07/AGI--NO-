@@ -1,0 +1,5 @@
+{
+  "base": 1, "budget": 16,
+  "simulator": {"hit": [["fresh", "local"], "0001"]},
+  "checks": [[{"local":1,"fresh":1},{},{"hit":1}]]
+}

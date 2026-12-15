@@ -1,0 +1,27 @@
+{
+  "base": 0,
+  "controls": ["light", "water", "shade"],
+  "nodes": ["growth", "bloom"],
+  "degree": 1, "ceiling": 2,
+  "budget": 32,
+  "simulator": {
+    "growth": [["light", "water"], "0001"],
+    "bloom": [["growth", "shade"], "0100"]
+  },
+  "phrases": [
+    ["with light on", "given", "light", 1],
+    ["with water on", "given", "water", 1],
+    ["with water off", "given", "water", 0],
+    ["with light off", "given", "light", 0],
+    ["hold bloom low", "force", "bloom", 0],
+    ["hold growth low", "force", "growth", 0],
+    ["will bloom happen", "ask", "bloom", 1],
+    ["will growth happen", "ask", "growth", 1],
+    ["is growth absent", "ask", "growth", 0],
+    ["is bloom absent", "ask", "bloom", 0]
+  ],
+  "checks": [
+    [{"light":1, "water":1, "shade":0}, {}, {"bloom":1}],
+    [{"light":1, "water":1, "shade":0}, {"growth":0}, {"bloom":0}]
+  ]
+}

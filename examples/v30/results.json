@@ -1,0 +1,412 @@
+{
+  "seed": 718932,
+  "worlds_per_suite": 100,
+  "transfer": {
+    "changed_imports_refuted_by_six": 97,
+    "scores": {
+      "shared/2/random": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "shared/4/random": {
+        "correct": 120,
+        "wrong": 0,
+        "abstained": 480
+      },
+      "shared/6/random": {
+        "correct": 350,
+        "wrong": 0,
+        "abstained": 250
+      },
+      "shared/2/active": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "shared/4/active": {
+        "correct": 116,
+        "wrong": 0,
+        "abstained": 484
+      },
+      "shared/6/active": {
+        "correct": 530,
+        "wrong": 0,
+        "abstained": 70
+      },
+      "shared/2/import": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "shared/2/conditional": {
+        "correct": 368,
+        "wrong": 0,
+        "abstained": 232
+      },
+      "shared/4/import": {
+        "correct": 128,
+        "wrong": 0,
+        "abstained": 472
+      },
+      "shared/4/conditional": {
+        "correct": 586,
+        "wrong": 0,
+        "abstained": 14
+      },
+      "shared/6/import": {
+        "correct": 517,
+        "wrong": 0,
+        "abstained": 83
+      },
+      "shared/6/conditional": {
+        "correct": 594,
+        "wrong": 0,
+        "abstained": 6
+      },
+      "shared/2/wide": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "shared/4/wide": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "shared/6/wide": {
+        "correct": 52,
+        "wrong": 0,
+        "abstained": 548
+      },
+      "changed/2/random": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "changed/4/random": {
+        "correct": 109,
+        "wrong": 0,
+        "abstained": 491
+      },
+      "changed/6/random": {
+        "correct": 305,
+        "wrong": 0,
+        "abstained": 295
+      },
+      "changed/2/active": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "changed/4/active": {
+        "correct": 123,
+        "wrong": 0,
+        "abstained": 477
+      },
+      "changed/6/active": {
+        "correct": 488,
+        "wrong": 0,
+        "abstained": 112
+      },
+      "changed/2/import": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "changed/2/conditional": {
+        "correct": 196,
+        "wrong": 250,
+        "abstained": 154
+      },
+      "changed/4/import": {
+        "correct": 113,
+        "wrong": 0,
+        "abstained": 487
+      },
+      "changed/4/conditional": {
+        "correct": 120,
+        "wrong": 125,
+        "abstained": 355
+      },
+      "changed/6/import": {
+        "correct": 480,
+        "wrong": 0,
+        "abstained": 120
+      },
+      "changed/6/conditional": {
+        "correct": 8,
+        "wrong": 10,
+        "abstained": 582
+      },
+      "changed/2/wide": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "changed/4/wide": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "changed/6/wide": {
+        "correct": 29,
+        "wrong": 0,
+        "abstained": 571
+      },
+      "outside/2/random": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "outside/4/random": {
+        "correct": 95,
+        "wrong": 15,
+        "abstained": 490
+      },
+      "outside/6/random": {
+        "correct": 210,
+        "wrong": 41,
+        "abstained": 349
+      },
+      "outside/2/active": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "outside/4/active": {
+        "correct": 201,
+        "wrong": 17,
+        "abstained": 382
+      },
+      "outside/6/active": {
+        "correct": 393,
+        "wrong": 111,
+        "abstained": 96
+      },
+      "outside/2/import": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "outside/2/conditional": {
+        "correct": 157,
+        "wrong": 229,
+        "abstained": 214
+      },
+      "outside/4/import": {
+        "correct": 129,
+        "wrong": 13,
+        "abstained": 458
+      },
+      "outside/4/conditional": {
+        "correct": 124,
+        "wrong": 93,
+        "abstained": 383
+      },
+      "outside/6/import": {
+        "correct": 370,
+        "wrong": 87,
+        "abstained": 143
+      },
+      "outside/6/conditional": {
+        "correct": 43,
+        "wrong": 35,
+        "abstained": 522
+      },
+      "outside/2/wide": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "outside/4/wide": {
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 600
+      },
+      "outside/6/wide": {
+        "correct": 20,
+        "wrong": 0,
+        "abstained": 580
+      }
+    }
+  },
+  "systems": {
+    "identified": 100,
+    "optimal_or_unreachable": 100,
+    "probes": 1327,
+    "maximum": 17,
+    "scores": {
+      "passive8": {
+        "correct": 898,
+        "wrong": 0,
+        "abstained": 702
+      },
+      "passive8_effect": {
+        "correct": 47,
+        "wrong": 0,
+        "abstained": 753
+      },
+      "single8": {
+        "correct": 415,
+        "wrong": 0,
+        "abstained": 1185
+      },
+      "single8_effect": {
+        "correct": 84,
+        "wrong": 0,
+        "abstained": 716
+      },
+      "active8": {
+        "correct": 844,
+        "wrong": 0,
+        "abstained": 756
+      },
+      "active8_effect": {
+        "correct": 90,
+        "wrong": 0,
+        "abstained": 710
+      },
+      "active_final": {
+        "correct": 1600,
+        "wrong": 0,
+        "abstained": 0
+      },
+      "active_final_effect": {
+        "correct": 800,
+        "wrong": 0,
+        "abstained": 0
+      }
+    }
+  },
+  "language": [
+    {
+      "text": "With light on and with water on, will growth happen?",
+      "expected": "YES",
+      "answer": "YES",
+      "status": "resolved"
+    },
+    {
+      "text": "With water off, will growth happen?",
+      "expected": "NO",
+      "answer": "NO",
+      "status": "resolved"
+    },
+    {
+      "text": "Will bloom happen, with light on and with shade off and with water on?",
+      "expected": "YES",
+      "answer": "YES",
+      "status": "resolved"
+    },
+    {
+      "text": "With shade on, is bloom absent?",
+      "expected": "YES",
+      "answer": "YES",
+      "status": "resolved"
+    },
+    {
+      "text": "With light on and with water on, hold growth low and will bloom happen?",
+      "expected": "NO",
+      "answer": "NO",
+      "status": "resolved"
+    },
+    {
+      "text": "With light on, will growth happen?",
+      "expected": "UNKNOWN",
+      "answer": "UNKNOWN",
+      "status": "uncertain"
+    },
+    {
+      "text": "With light on and with light off, will growth happen?",
+      "expected": "UNKNOWN",
+      "answer": "UNKNOWN",
+      "status": "conflicting_roles"
+    },
+    {
+      "text": "With shade off, is growth absent?",
+      "expected": "UNKNOWN",
+      "answer": "UNKNOWN",
+      "status": "uncertain"
+    },
+    {
+      "text": "Will growth happen and is bloom absent, with shade on and with water on and with light on?",
+      "expected": "YES",
+      "answer": "YES",
+      "status": "resolved"
+    },
+    {
+      "text": "With water off, does growth occur?",
+      "expected": "NO",
+      "answer": "UNKNOWN",
+      "status": "unknown_phrase"
+    },
+    {
+      "text": "If shade is on, will bloom happen?",
+      "expected": "NO",
+      "answer": "UNKNOWN",
+      "status": "unknown_phrase"
+    },
+    {
+      "text": "Without water, is growth absent?",
+      "expected": "YES",
+      "answer": "UNKNOWN",
+      "status": "unknown_phrase"
+    }
+  ],
+  "local_transfer": {
+    "sqlite_probes": 8,
+    "file_probes": 3,
+    "unseen": [
+      {
+        "inputs": {
+          "overwrite": 0,
+          "exists": 0,
+          "plain": 0
+        },
+        "local": "UNKNOWN",
+        "conditional": 0,
+        "actual": 0
+      },
+      {
+        "inputs": {
+          "overwrite": 1,
+          "exists": 1,
+          "plain": 0
+        },
+        "local": "UNKNOWN",
+        "conditional": 0,
+        "actual": 0
+      },
+      {
+        "inputs": {
+          "overwrite": 0,
+          "exists": 0,
+          "plain": 1
+        },
+        "local": "UNKNOWN",
+        "conditional": 1,
+        "actual": 1
+      },
+      {
+        "inputs": {
+          "overwrite": 0,
+          "exists": 1,
+          "plain": 1
+        },
+        "local": "UNKNOWN",
+        "conditional": 0,
+        "actual": 0
+      },
+      {
+        "inputs": {
+          "overwrite": 1,
+          "exists": 1,
+          "plain": 1
+        },
+        "local": "UNKNOWN",
+        "conditional": 1,
+        "actual": 1
+      }
+    ]
+  }
+}
