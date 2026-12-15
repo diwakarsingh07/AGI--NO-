@@ -1,0 +1,15 @@
+The journey of Mira is TripOne.
+The distance of TripOne is 60.
+The hours of TripOne is 3.
+The journey of Nova is TripTwo.
+The distance of TripTwo is 77.
+The hours of TripTwo is 7.
+The journey of Luma is TripThree.
+The distance of TripThree is 25.
+The hours of TripThree is 2.
+The batch of Printer is BatchOne.
+The pages of BatchOne is 132.
+The minutes of BatchOne is 6.
+The journey of Riya is TripFour.
+The distance of TripFour is 144.
+The hours of TripFour is 4.
