@@ -325,6 +325,10 @@ class AxiomGraph(EpisodeMemory):
 def main():
     import sys
 
+    if sys.argv[1:2] == ["v101"]:
+        from v101.runtime import main as run_assistant
+
+        return run_assistant(sys.argv[2:])
     if sys.argv[1:2] == ["v100"]:
         from v100.runtime import main as run_experiments
 

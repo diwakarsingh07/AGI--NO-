@@ -1,0 +1,24 @@
+{
+  "statements": [
+    "Mira studies at Aurora Academy.",
+    "Aurora Academy is located in Patna.",
+    "Patna is a city in India.",
+    "Mira lives in Gaya.",
+    "Nila wrote Northern Lights.",
+    "Zoya maintains Staxr.",
+    "Zoya works for Core Lab."
+  ],
+  "facts": [
+    ["Avi", "studies", "Campus A"], ["Campus A", "city", "Pune"], ["Avi", "campus", "Pune"],
+    ["Bina", "studies", "Campus B"], ["Campus B", "city", "Kochi"], ["Bina", "campus", "Kochi"],
+    ["Chris", "studies", "Campus C"], ["Campus C", "city", "Leh"], ["Chris", "campus", "Leh"],
+    ["Dev", "studies", "Campus D"], ["Campus D", "city", "Delhi"], ["Dev", "campus", "Delhi"]
+  ],
+  "questions": [
+    ["Which country is {a}'s school in?", ["studies", "city", "country"]],
+    ["What nation is home to the school attended by {a}?", ["studies", "city", "country"]],
+    ["Which team maintains {a}?", ["maintainer", "team"]],
+    ["What group looks after {a}?", ["maintainer", "team"]]
+  ],
+  "notes": ["The sample lab meeting takes place on Friday. Bring a printed chart to the lab meeting."]
+}

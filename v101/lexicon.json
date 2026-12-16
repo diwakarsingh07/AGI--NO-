@@ -1,0 +1,34 @@
+{
+  "lives": {
+    "facts": ["{a} lives in {b}", "{a} resides in {b}", "{a} is based in {b}", "{a} ka ghar {b} mein hai"],
+    "questions": ["Where does {a} live?", "Which city is home to {a}?", "Where is {a} based?", "{a} kahan rehta hai?", "Home town of {a}", "Where does {a} reside?"]
+  },
+  "studies": {
+    "facts": ["{a} studies at {b}", "{a} attends {b}", "{b} is the school of {a}", "{a} is a student at {b}"],
+    "questions": ["Which school does {a} attend?", "Where does {a} study?", "What is the name of {a}'s school?", "{a} kis school mein padhta hai?"]
+  },
+  "city": {
+    "facts": ["{a} is located in {b}", "{a} is in {b}", "{b} hosts {a}"],
+    "questions": ["Which city hosts {a}?", "Where is {a} located?", "What city is {a} in?", "{a} kis shehar mein hai?"]
+  },
+  "country": {
+    "facts": ["{a} belongs to the country {b}", "{a} is a city in {b}"],
+    "questions": ["Which country is {a} in?", "Name the country of {a}", "What nation contains {a}?"]
+  },
+  "author": {
+    "facts": ["{b} wrote {a}", "{a} was written by {b}", "{b} is the author of {a}"],
+    "questions": ["Who wrote {a}?", "Who is the author of {a}?", "Who penned {a}?", "Who wrote the book {a}?", "{a} kisne likhi?"]
+  },
+  "maintainer": {
+    "facts": ["{b} maintains {a}", "{a} is maintained by {b}"],
+    "questions": ["Who maintains {a}?", "Who is responsible for {a}?", "Who is responsible for maintaining {a}?", "Name the maintainer of {a}"]
+  },
+  "team": {
+    "facts": ["{a} works for {b}", "{a} is on team {b}", "{b} employs {a}"],
+    "questions": ["Who employs {a}?", "Which team does {a} work for?", "What team is {a} on?"]
+  },
+  "campus": {
+    "facts": ["{a} studies in the city of {b}"],
+    "questions": ["Which city does {a} study in?", "Where is {a}'s school located?", "What is the campus city of {a}?", "{a} ka school kis shehar mein hai?"]
+  }
+}
