@@ -1,5 +1,7 @@
 # JARVIS graph learning prototype
 
+**V101 local learning and reliability** · [Open Colab](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_V101.ipynb) · [Run locally, teach and review results](v101/README.md) · [Test data](v101/reference.json)
+
 **V52–V100 combined CPU lab** · [Run locally and inspect limits](v100/README.md) · [Open Colab](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_V100.ipynb)
 
 **V10–V30 combined offline experiment** · [Run, results and limits](examples/v30/README.md) · [Open Colab](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_V30.ipynb)
