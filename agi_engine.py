@@ -323,6 +323,12 @@ class AxiomGraph(EpisodeMemory):
 
 
 def main():
+    import sys
+
+    if sys.argv[1:2] == ["v100"]:
+        from v100.runtime import main as run_experiments
+
+        return run_experiments(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", default="jarvis.sqlite3")
     commands = parser.add_subparsers(dest="command", required=True)
