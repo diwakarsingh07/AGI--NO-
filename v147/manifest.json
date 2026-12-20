@@ -1,0 +1,317 @@
+{
+  "tiny": {
+    "repo": "roneneldan/TinyStories",
+    "sha": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+    "paths": [
+      "data/train-00000-of-00004-2d5a1467fff1081b.parquet",
+      "data/train-00001-of-00004-5852b56a2bd28fd9.parquet",
+      "data/train-00002-of-00004-a26307300439e943.parquet",
+      "data/train-00003-of-00004-d243063613e5a057.parquet"
+    ],
+    "columns": [
+      "text"
+    ],
+    "license": "cdla-sharing-1.0"
+  },
+  "cosmo": {
+    "repo": "HuggingFaceTB/smollm-corpus",
+    "sha": "3ba9d605774198c5868892d7a8deda78031a781f",
+    "paths": [
+      "cosmopedia-v2/train-00000-of-00104.parquet",
+      "cosmopedia-v2/train-00001-of-00104.parquet",
+      "cosmopedia-v2/train-00002-of-00104.parquet",
+      "cosmopedia-v2/train-00003-of-00104.parquet",
+      "cosmopedia-v2/train-00004-of-00104.parquet",
+      "cosmopedia-v2/train-00005-of-00104.parquet",
+      "cosmopedia-v2/train-00006-of-00104.parquet",
+      "cosmopedia-v2/train-00007-of-00104.parquet",
+      "cosmopedia-v2/train-00008-of-00104.parquet",
+      "cosmopedia-v2/train-00009-of-00104.parquet",
+      "cosmopedia-v2/train-00010-of-00104.parquet",
+      "cosmopedia-v2/train-00011-of-00104.parquet",
+      "cosmopedia-v2/train-00012-of-00104.parquet",
+      "cosmopedia-v2/train-00013-of-00104.parquet",
+      "cosmopedia-v2/train-00014-of-00104.parquet",
+      "cosmopedia-v2/train-00015-of-00104.parquet",
+      "cosmopedia-v2/train-00016-of-00104.parquet",
+      "cosmopedia-v2/train-00017-of-00104.parquet",
+      "cosmopedia-v2/train-00018-of-00104.parquet",
+      "cosmopedia-v2/train-00019-of-00104.parquet",
+      "cosmopedia-v2/train-00020-of-00104.parquet",
+      "cosmopedia-v2/train-00021-of-00104.parquet",
+      "cosmopedia-v2/train-00022-of-00104.parquet",
+      "cosmopedia-v2/train-00023-of-00104.parquet",
+      "cosmopedia-v2/train-00024-of-00104.parquet",
+      "cosmopedia-v2/train-00025-of-00104.parquet",
+      "cosmopedia-v2/train-00026-of-00104.parquet",
+      "cosmopedia-v2/train-00027-of-00104.parquet",
+      "cosmopedia-v2/train-00028-of-00104.parquet",
+      "cosmopedia-v2/train-00029-of-00104.parquet",
+      "cosmopedia-v2/train-00030-of-00104.parquet",
+      "cosmopedia-v2/train-00031-of-00104.parquet",
+      "cosmopedia-v2/train-00032-of-00104.parquet",
+      "cosmopedia-v2/train-00033-of-00104.parquet",
+      "cosmopedia-v2/train-00034-of-00104.parquet",
+      "cosmopedia-v2/train-00035-of-00104.parquet",
+      "cosmopedia-v2/train-00036-of-00104.parquet",
+      "cosmopedia-v2/train-00037-of-00104.parquet",
+      "cosmopedia-v2/train-00038-of-00104.parquet",
+      "cosmopedia-v2/train-00039-of-00104.parquet",
+      "cosmopedia-v2/train-00040-of-00104.parquet",
+      "cosmopedia-v2/train-00041-of-00104.parquet",
+      "cosmopedia-v2/train-00042-of-00104.parquet",
+      "cosmopedia-v2/train-00043-of-00104.parquet",
+      "cosmopedia-v2/train-00044-of-00104.parquet",
+      "cosmopedia-v2/train-00045-of-00104.parquet",
+      "cosmopedia-v2/train-00046-of-00104.parquet",
+      "cosmopedia-v2/train-00047-of-00104.parquet",
+      "cosmopedia-v2/train-00048-of-00104.parquet",
+      "cosmopedia-v2/train-00049-of-00104.parquet",
+      "cosmopedia-v2/train-00050-of-00104.parquet",
+      "cosmopedia-v2/train-00051-of-00104.parquet",
+      "cosmopedia-v2/train-00052-of-00104.parquet",
+      "cosmopedia-v2/train-00053-of-00104.parquet",
+      "cosmopedia-v2/train-00054-of-00104.parquet",
+      "cosmopedia-v2/train-00055-of-00104.parquet",
+      "cosmopedia-v2/train-00056-of-00104.parquet",
+      "cosmopedia-v2/train-00057-of-00104.parquet",
+      "cosmopedia-v2/train-00058-of-00104.parquet",
+      "cosmopedia-v2/train-00059-of-00104.parquet",
+      "cosmopedia-v2/train-00060-of-00104.parquet",
+      "cosmopedia-v2/train-00061-of-00104.parquet",
+      "cosmopedia-v2/train-00062-of-00104.parquet",
+      "cosmopedia-v2/train-00063-of-00104.parquet",
+      "cosmopedia-v2/train-00064-of-00104.parquet",
+      "cosmopedia-v2/train-00065-of-00104.parquet",
+      "cosmopedia-v2/train-00066-of-00104.parquet",
+      "cosmopedia-v2/train-00067-of-00104.parquet",
+      "cosmopedia-v2/train-00068-of-00104.parquet",
+      "cosmopedia-v2/train-00069-of-00104.parquet",
+      "cosmopedia-v2/train-00070-of-00104.parquet",
+      "cosmopedia-v2/train-00071-of-00104.parquet",
+      "cosmopedia-v2/train-00072-of-00104.parquet",
+      "cosmopedia-v2/train-00073-of-00104.parquet",
+      "cosmopedia-v2/train-00074-of-00104.parquet",
+      "cosmopedia-v2/train-00075-of-00104.parquet",
+      "cosmopedia-v2/train-00076-of-00104.parquet",
+      "cosmopedia-v2/train-00077-of-00104.parquet",
+      "cosmopedia-v2/train-00078-of-00104.parquet",
+      "cosmopedia-v2/train-00079-of-00104.parquet",
+      "cosmopedia-v2/train-00080-of-00104.parquet",
+      "cosmopedia-v2/train-00081-of-00104.parquet",
+      "cosmopedia-v2/train-00082-of-00104.parquet",
+      "cosmopedia-v2/train-00083-of-00104.parquet",
+      "cosmopedia-v2/train-00084-of-00104.parquet",
+      "cosmopedia-v2/train-00085-of-00104.parquet",
+      "cosmopedia-v2/train-00086-of-00104.parquet",
+      "cosmopedia-v2/train-00087-of-00104.parquet",
+      "cosmopedia-v2/train-00088-of-00104.parquet",
+      "cosmopedia-v2/train-00089-of-00104.parquet",
+      "cosmopedia-v2/train-00090-of-00104.parquet",
+      "cosmopedia-v2/train-00091-of-00104.parquet",
+      "cosmopedia-v2/train-00092-of-00104.parquet",
+      "cosmopedia-v2/train-00093-of-00104.parquet",
+      "cosmopedia-v2/train-00094-of-00104.parquet",
+      "cosmopedia-v2/train-00095-of-00104.parquet",
+      "cosmopedia-v2/train-00096-of-00104.parquet",
+      "cosmopedia-v2/train-00097-of-00104.parquet",
+      "cosmopedia-v2/train-00098-of-00104.parquet",
+      "cosmopedia-v2/train-00099-of-00104.parquet",
+      "cosmopedia-v2/train-00100-of-00104.parquet",
+      "cosmopedia-v2/train-00101-of-00104.parquet",
+      "cosmopedia-v2/train-00102-of-00104.parquet",
+      "cosmopedia-v2/train-00103-of-00104.parquet"
+    ],
+    "columns": [
+      "text"
+    ],
+    "license": "odc-by"
+  },
+  "edu": {
+    "repo": "HuggingFaceFW/fineweb-edu",
+    "sha": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+    "paths": [
+      "sample/10BT/000_00000.parquet",
+      "sample/10BT/001_00000.parquet",
+      "sample/10BT/002_00000.parquet",
+      "sample/10BT/003_00000.parquet",
+      "sample/10BT/004_00000.parquet",
+      "sample/10BT/005_00000.parquet",
+      "sample/10BT/006_00000.parquet",
+      "sample/10BT/007_00000.parquet",
+      "sample/10BT/008_00000.parquet",
+      "sample/10BT/009_00000.parquet",
+      "sample/10BT/010_00000.parquet",
+      "sample/10BT/011_00000.parquet",
+      "sample/10BT/012_00000.parquet",
+      "sample/10BT/013_00000.parquet"
+    ],
+    "columns": [
+      "text"
+    ],
+    "license": "odc-by"
+  },
+  "finemath": {
+    "repo": "HuggingFaceTB/finemath",
+    "sha": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+    "paths": [
+      "finemath-4plus/train-00000-of-00064.parquet",
+      "finemath-4plus/train-00001-of-00064.parquet",
+      "finemath-4plus/train-00002-of-00064.parquet",
+      "finemath-4plus/train-00003-of-00064.parquet",
+      "finemath-4plus/train-00004-of-00064.parquet",
+      "finemath-4plus/train-00005-of-00064.parquet",
+      "finemath-4plus/train-00006-of-00064.parquet",
+      "finemath-4plus/train-00007-of-00064.parquet",
+      "finemath-4plus/train-00008-of-00064.parquet",
+      "finemath-4plus/train-00009-of-00064.parquet",
+      "finemath-4plus/train-00010-of-00064.parquet",
+      "finemath-4plus/train-00011-of-00064.parquet",
+      "finemath-4plus/train-00012-of-00064.parquet",
+      "finemath-4plus/train-00013-of-00064.parquet",
+      "finemath-4plus/train-00014-of-00064.parquet",
+      "finemath-4plus/train-00015-of-00064.parquet",
+      "finemath-4plus/train-00016-of-00064.parquet",
+      "finemath-4plus/train-00017-of-00064.parquet",
+      "finemath-4plus/train-00018-of-00064.parquet",
+      "finemath-4plus/train-00019-of-00064.parquet",
+      "finemath-4plus/train-00020-of-00064.parquet",
+      "finemath-4plus/train-00021-of-00064.parquet",
+      "finemath-4plus/train-00022-of-00064.parquet",
+      "finemath-4plus/train-00023-of-00064.parquet",
+      "finemath-4plus/train-00024-of-00064.parquet",
+      "finemath-4plus/train-00025-of-00064.parquet",
+      "finemath-4plus/train-00026-of-00064.parquet",
+      "finemath-4plus/train-00027-of-00064.parquet",
+      "finemath-4plus/train-00028-of-00064.parquet",
+      "finemath-4plus/train-00029-of-00064.parquet",
+      "finemath-4plus/train-00030-of-00064.parquet",
+      "finemath-4plus/train-00031-of-00064.parquet",
+      "finemath-4plus/train-00032-of-00064.parquet",
+      "finemath-4plus/train-00033-of-00064.parquet",
+      "finemath-4plus/train-00034-of-00064.parquet",
+      "finemath-4plus/train-00035-of-00064.parquet",
+      "finemath-4plus/train-00036-of-00064.parquet",
+      "finemath-4plus/train-00037-of-00064.parquet",
+      "finemath-4plus/train-00038-of-00064.parquet",
+      "finemath-4plus/train-00039-of-00064.parquet",
+      "finemath-4plus/train-00040-of-00064.parquet",
+      "finemath-4plus/train-00041-of-00064.parquet",
+      "finemath-4plus/train-00042-of-00064.parquet",
+      "finemath-4plus/train-00043-of-00064.parquet",
+      "finemath-4plus/train-00044-of-00064.parquet",
+      "finemath-4plus/train-00045-of-00064.parquet",
+      "finemath-4plus/train-00046-of-00064.parquet",
+      "finemath-4plus/train-00047-of-00064.parquet",
+      "finemath-4plus/train-00048-of-00064.parquet",
+      "finemath-4plus/train-00049-of-00064.parquet",
+      "finemath-4plus/train-00050-of-00064.parquet",
+      "finemath-4plus/train-00051-of-00064.parquet",
+      "finemath-4plus/train-00052-of-00064.parquet",
+      "finemath-4plus/train-00053-of-00064.parquet",
+      "finemath-4plus/train-00054-of-00064.parquet",
+      "finemath-4plus/train-00055-of-00064.parquet",
+      "finemath-4plus/train-00056-of-00064.parquet",
+      "finemath-4plus/train-00057-of-00064.parquet",
+      "finemath-4plus/train-00058-of-00064.parquet",
+      "finemath-4plus/train-00059-of-00064.parquet",
+      "finemath-4plus/train-00060-of-00064.parquet",
+      "finemath-4plus/train-00061-of-00064.parquet",
+      "finemath-4plus/train-00062-of-00064.parquet",
+      "finemath-4plus/train-00063-of-00064.parquet"
+    ],
+    "columns": [
+      "text"
+    ],
+    "license": "odc-by"
+  },
+  "gsm": {
+    "repo": "openai/gsm8k",
+    "sha": "740312add88f781978c0658806c59bc2815b9866",
+    "paths": [
+      "main/train-00000-of-00001.parquet"
+    ],
+    "columns": null,
+    "license": [
+      "mit"
+    ]
+  },
+  "arc_easy": {
+    "repo": "allenai/ai2_arc",
+    "sha": "210d026faf9955653af8916fad021475a3f00453",
+    "paths": [
+      "ARC-Easy/train-00000-of-00001.parquet"
+    ],
+    "columns": null,
+    "license": [
+      "cc-by-sa-4.0"
+    ]
+  },
+  "sciq": {
+    "repo": "allenai/sciq",
+    "sha": "2c94ad3e1aafab77146f384e23536f97a4849815",
+    "paths": [
+      "data/train-00000-of-00001.parquet"
+    ],
+    "columns": null,
+    "license": [
+      "cc-by-nc-3.0"
+    ]
+  },
+  "squad": {
+    "repo": "rajpurkar/squad",
+    "sha": "7b6d24c440a36b6815f21b70d25016731768db1f",
+    "paths": [
+      "plain_text/train-00000-of-00001.parquet"
+    ],
+    "columns": null,
+    "license": "cc-by-sa-4.0"
+  },
+  "talk": {
+    "repo": "HuggingFaceTB/smol-smoltalk",
+    "sha": "f73fe857d519ff6ac5af2ea67c4d3834da7b8bcc",
+    "paths": [
+      "data/train-00000-of-00004.parquet",
+      "data/train-00001-of-00004.parquet",
+      "data/train-00002-of-00004.parquet",
+      "data/train-00003-of-00004.parquet"
+    ],
+    "columns": [
+      "messages"
+    ],
+    "license": "apache-2.0"
+  },
+  "boolq": {
+    "repo": "google/boolq",
+    "sha": "35b264d03638db9f4ce671b711558bf7ff0f80d5",
+    "paths": [
+      "data/train-00000-of-00001.parquet"
+    ],
+    "columns": null,
+    "license": [
+      "cc-by-sa-3.0"
+    ]
+  },
+  "ropes": {
+    "repo": "allenai/ropes",
+    "sha": "d59f1e2ee2b423d7c6ba71edd47fceb4158b07dd",
+    "paths": [
+      "plain_text/train-00000-of-00001.parquet"
+    ],
+    "columns": null,
+    "license": [
+      "cc-by-4.0"
+    ]
+  },
+  "openbook": {
+    "repo": "allenai/openbookqa",
+    "sha": "388097ea7776314e93a529163e0fea805b8a6454",
+    "paths": [
+      "additional/train-00000-of-00001.parquet"
+    ],
+    "columns": null,
+    "license": [
+      "unknown"
+    ]
+  }
+}

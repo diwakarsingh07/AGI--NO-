@@ -1,5 +1,9 @@
 # JARVIS graph learning prototype
 
+**V147 · 33M full-text training pilot** · [Open Colab](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_V147_Train.ipynb) · [Setup and data sources](JARVIS_V147_Guide.md) · [CPU results](JARVIS_V147_Results.json) · [Source](v147/)
+
+The decoder reads the full question and can use recurrent relation evidence. The notebook trains on worked math solutions and other public data. Leave `INITIAL` blank for a fresh start. Model weights are separate. Run `python -m unittest test_v147` with PyTorch installed to check the implementation offline.
+
 **V101 local learning and reliability** · [Open Colab](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_V101.ipynb) · [Run locally, teach and review results](v101/README.md) · [Test data](v101/reference.json)
 
 **V52–V100 combined CPU lab** · [Run locally and inspect limits](v100/README.md) · [Open Colab](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_V100.ipynb)

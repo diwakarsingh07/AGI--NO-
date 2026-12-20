@@ -1,0 +1,895 @@
+{
+  "version": "147",
+  "torch": "2.8.0 CPU, 2 threads",
+  "start_sha256": "dce1408e8c8bdb206bd65edf052479b27454949203bb6ae57c5b5de57c3dd20f",
+  "pilot_sha256": "831f179cfc62135173136b158f7cfe10aae901614f4eaba9b49ae3a3d97014d0",
+  "n_unit_tests": 9,
+  "train": {
+    "seed": 147,
+    "steps": 24,
+    "batch": 1,
+    "lr": 1e-05,
+    "mix": {
+      "tiny": 20,
+      "edu": 15,
+      "cosmo": 10,
+      "gsm": 20,
+      "ropes": 10,
+      "squad": 5,
+      "arc_easy": 5,
+      "talk": 5,
+      "relation": 10
+    },
+    "counts": {
+      "tiny": 512,
+      "edu": 512,
+      "cosmo": 512,
+      "gsm": 7473,
+      "ropes": 512,
+      "squad": 512,
+      "arc_easy": 512,
+      "talk": 512
+    },
+    "parameters": 33655889,
+    "data": {
+      "tiny": {
+        "train": 467,
+        "validation": 45,
+        "rejected": 0,
+        "duplicates": 0
+      },
+      "edu": {
+        "train": 1313,
+        "validation": 141,
+        "rejected": 0,
+        "duplicates": 0
+      },
+      "cosmo": {
+        "train": 1011,
+        "validation": 126,
+        "rejected": 0,
+        "duplicates": 0
+      },
+      "gsm": {
+        "train": 6718,
+        "validation": 755,
+        "rejected": 0,
+        "duplicates": 0
+      },
+      "ropes": {
+        "train": 380,
+        "validation": 122,
+        "rejected": 10,
+        "duplicates": 0
+      },
+      "squad": {
+        "train": 439,
+        "validation": 46,
+        "rejected": 27,
+        "duplicates": 0
+      },
+      "arc_easy": {
+        "train": 464,
+        "validation": 48,
+        "rejected": 0,
+        "duplicates": 0
+      },
+      "talk": {
+        "train": 394,
+        "validation": 39,
+        "rejected": 70,
+        "duplicates": 9
+      },
+      "relation": {
+        "train": 1024,
+        "validation": 64,
+        "rejected": 0,
+        "duplicates": 0
+      }
+    },
+    "before": {
+      "nll": {
+        "tiny": 9.596432209014893,
+        "edu": 9.586360454559326,
+        "cosmo": 9.658899307250977,
+        "gsm": 10.672472953796387,
+        "ropes": 9.271570205688477,
+        "squad": 9.21224594116211,
+        "arc_easy": 8.97972583770752,
+        "talk": 9.963860988616943,
+        "relation": 0.05264008231461048
+      },
+      "mean": 8.554911997790137,
+      "relation_first": 4,
+      "relation_n": 4
+    },
+    "nval": 2,
+    "history": [
+      {
+        "step": 12,
+        "nll": {
+          "tiny": 8.393503665924072,
+          "edu": 8.622590065002441,
+          "cosmo": 8.794864177703857,
+          "gsm": 9.677392959594727,
+          "ropes": 8.464256763458252,
+          "squad": 8.456214427947998,
+          "arc_easy": 7.801562547683716,
+          "talk": 8.689420223236084,
+          "relation": 0.017626279965043068
+        },
+        "mean": 7.65749234561291,
+        "relation_first": 4,
+        "relation_n": 4
+      },
+      {
+        "step": 24,
+        "nll": {
+          "tiny": 7.260292053222656,
+          "edu": 7.401098966598511,
+          "cosmo": 7.623437881469727,
+          "gsm": 8.890312194824219,
+          "ropes": 7.179492473602295,
+          "squad": 7.389864921569824,
+          "arc_easy": 6.65929651260376,
+          "talk": 7.571712255477905,
+          "relation": 0.009420661255717278
+        },
+        "mean": 6.664991991180512,
+        "relation_first": 4,
+        "relation_n": 4
+      }
+    ],
+    "best_step": 24,
+    "targets": {
+      "tiny": 1426,
+      "edu": 5319,
+      "cosmo": 1603,
+      "gsm": 388,
+      "ropes": 6,
+      "squad": 23,
+      "arc_easy": 16,
+      "talk": 0,
+      "relation": 2
+    }
+  },
+  "generation_before": {
+    "state_difference": 1.3969838619232178e-09,
+    "raw_logit_difference": 0.037398338317871094,
+    "relations": {
+      "plain": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "interior": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "length9": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "length20": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "reverse_wording": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "ranking": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "mass": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "height": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "value": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "dependency": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "recombined": {
+        "n": 4,
+        "reader": 0,
+        "exact": 2
+      },
+      "branch": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "disconnected": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "cycle": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "unseen_verbs": {
+        "n": 4,
+        "reader": 0,
+        "exact": 2
+      },
+      "real_names": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "front_question": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "reverse_story": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      }
+    },
+    "math": {
+      "n": 4,
+      "correct": 0,
+      "limit": 256,
+      "rows": [
+        {
+          "question_hash": "7591e3f66427e1c688d2e24651c2c9c6c89184d13f17e259fbf3dba3fc1b4211",
+          "stop": "eos",
+          "parsed": false,
+          "correct": false
+        },
+        {
+          "question_hash": "592b105c0eb5931d5acb72e2c0c09cfebd19d4da84b4ec50dfb3d9b4e86242d4",
+          "stop": "eos",
+          "parsed": false,
+          "correct": false
+        },
+        {
+          "question_hash": "481261e421c195e662caeea217d8906d701116f4b5117e034c61cd96fea8f066",
+          "stop": "eos",
+          "parsed": false,
+          "correct": false
+        },
+        {
+          "question_hash": "3ce8796656bd95bdf0eeb68d6b85063cf657f2b0db7334ee90e11d8baf9d9198",
+          "stop": "eos",
+          "parsed": false,
+          "correct": false
+        }
+      ]
+    }
+  },
+  "generation_after": {
+    "state_difference": 0.0,
+    "raw_logit_difference": 0.040274620056152344,
+    "relations": {
+      "plain": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "interior": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "length9": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "length20": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "reverse_wording": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "ranking": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "mass": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "height": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "value": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "dependency": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "recombined": {
+        "n": 4,
+        "reader": 0,
+        "exact": 1
+      },
+      "branch": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "disconnected": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "cycle": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "unseen_verbs": {
+        "n": 4,
+        "reader": 0,
+        "exact": 2
+      },
+      "real_names": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "front_question": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      },
+      "reverse_story": {
+        "n": 4,
+        "reader": 4,
+        "exact": 4
+      }
+    },
+    "math": {
+      "n": 4,
+      "correct": 0,
+      "limit": 256,
+      "rows": [
+        {
+          "question_hash": "7591e3f66427e1c688d2e24651c2c9c6c89184d13f17e259fbf3dba3fc1b4211",
+          "stop": "eos",
+          "parsed": false,
+          "correct": false
+        },
+        {
+          "question_hash": "592b105c0eb5931d5acb72e2c0c09cfebd19d4da84b4ec50dfb3d9b4e86242d4",
+          "stop": "eos",
+          "parsed": false,
+          "correct": false
+        },
+        {
+          "question_hash": "481261e421c195e662caeea217d8906d701116f4b5117e034c61cd96fea8f066",
+          "stop": "eos",
+          "parsed": false,
+          "correct": false
+        },
+        {
+          "question_hash": "3ce8796656bd95bdf0eeb68d6b85063cf657f2b0db7334ee90e11d8baf9d9198",
+          "stop": "eos",
+          "parsed": false,
+          "correct": false
+        }
+      ]
+    }
+  },
+  "audit": {
+    "tiny": {
+      "rows": 512,
+      "n": 512,
+      "median": 353,
+      "p90": 453,
+      "maximum": 555,
+      "fit": {
+        "192": 5,
+        "512": 502,
+        "1024": 512,
+        "2048": 512
+      }
+    },
+    "cosmo": {
+      "rows": 512,
+      "n": 512,
+      "median": 1522,
+      "p90": 2763,
+      "maximum": 4543,
+      "fit": {
+        "192": 1,
+        "512": 4,
+        "1024": 51,
+        "2048": 380
+      }
+    },
+    "edu": {
+      "rows": 512,
+      "n": 512,
+      "median": 1392,
+      "p90": 5215,
+      "maximum": 37895,
+      "fit": {
+        "192": 0,
+        "512": 64,
+        "1024": 179,
+        "2048": 336
+      }
+    },
+    "finemath": {
+      "rows": 512,
+      "n": 512,
+      "median": 1852,
+      "p90": 5941,
+      "maximum": 51447,
+      "fit": {
+        "192": 2,
+        "512": 48,
+        "1024": 117,
+        "2048": 285
+      }
+    },
+    "gsm": {
+      "rows": 7473,
+      "n": 7473,
+      "median": 307,
+      "p90": 482,
+      "maximum": 984,
+      "fit": {
+        "192": 504,
+        "512": 6950,
+        "1024": 7473,
+        "2048": 7473
+      },
+      "worked_target_tokens": 1299544,
+      "final_only_tokens": 13165
+    },
+    "arc_easy": {
+      "rows": 512,
+      "n": 512,
+      "median": 116,
+      "p90": 202,
+      "maximum": 385,
+      "fit": {
+        "192": 455,
+        "512": 512,
+        "1024": 512,
+        "2048": 512
+      }
+    },
+    "sciq": {
+      "rows": 512,
+      "n": 512,
+      "median": 206,
+      "p90": 642,
+      "maximum": 1617,
+      "fit": {
+        "192": 246,
+        "512": 439,
+        "1024": 493,
+        "2048": 512
+      }
+    },
+    "squad": {
+      "rows": 512,
+      "n": 512,
+      "median": 556,
+      "p90": 887,
+      "maximum": 1345,
+      "fit": {
+        "192": 0,
+        "512": 208,
+        "1024": 485,
+        "2048": 512
+      }
+    },
+    "talk": {
+      "rows": 512,
+      "n": 512,
+      "median": 696,
+      "p90": 1135,
+      "maximum": 34268,
+      "fit": {
+        "192": 11,
+        "512": 144,
+        "1024": 441,
+        "2048": 502
+      }
+    },
+    "boolq": {
+      "rows": 512,
+      "n": 512,
+      "median": 327,
+      "p90": 576,
+      "maximum": 2691,
+      "fit": {
+        "192": 89,
+        "512": 437,
+        "1024": 509,
+        "2048": 511
+      }
+    },
+    "ropes": {
+      "rows": 512,
+      "n": 512,
+      "median": 522,
+      "p90": 672,
+      "maximum": 1370,
+      "fit": {
+        "192": 0,
+        "512": 240,
+        "1024": 502,
+        "2048": 512
+      }
+    },
+    "openbook": {
+      "rows": 512,
+      "n": 512,
+      "median": 112,
+      "p90": 164,
+      "maximum": 290,
+      "fit": {
+        "192": 492,
+        "512": 512,
+        "1024": 512,
+        "2048": 512
+      }
+    }
+  },
+  "sources": {
+    "tiny": {
+      "repo": "roneneldan/TinyStories",
+      "sha": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "paths": [
+        "data/train-00000-of-00004-2d5a1467fff1081b.parquet",
+        "data/train-00001-of-00004-5852b56a2bd28fd9.parquet",
+        "data/train-00002-of-00004-a26307300439e943.parquet",
+        "data/train-00003-of-00004-d243063613e5a057.parquet"
+      ],
+      "columns": [
+        "text"
+      ],
+      "license": "cdla-sharing-1.0"
+    },
+    "cosmo": {
+      "repo": "HuggingFaceTB/smollm-corpus",
+      "sha": "3ba9d605774198c5868892d7a8deda78031a781f",
+      "paths": [
+        "cosmopedia-v2/train-00000-of-00104.parquet",
+        "cosmopedia-v2/train-00001-of-00104.parquet",
+        "cosmopedia-v2/train-00002-of-00104.parquet",
+        "cosmopedia-v2/train-00003-of-00104.parquet",
+        "cosmopedia-v2/train-00004-of-00104.parquet",
+        "cosmopedia-v2/train-00005-of-00104.parquet",
+        "cosmopedia-v2/train-00006-of-00104.parquet",
+        "cosmopedia-v2/train-00007-of-00104.parquet",
+        "cosmopedia-v2/train-00008-of-00104.parquet",
+        "cosmopedia-v2/train-00009-of-00104.parquet",
+        "cosmopedia-v2/train-00010-of-00104.parquet",
+        "cosmopedia-v2/train-00011-of-00104.parquet",
+        "cosmopedia-v2/train-00012-of-00104.parquet",
+        "cosmopedia-v2/train-00013-of-00104.parquet",
+        "cosmopedia-v2/train-00014-of-00104.parquet",
+        "cosmopedia-v2/train-00015-of-00104.parquet",
+        "cosmopedia-v2/train-00016-of-00104.parquet",
+        "cosmopedia-v2/train-00017-of-00104.parquet",
+        "cosmopedia-v2/train-00018-of-00104.parquet",
+        "cosmopedia-v2/train-00019-of-00104.parquet",
+        "cosmopedia-v2/train-00020-of-00104.parquet",
+        "cosmopedia-v2/train-00021-of-00104.parquet",
+        "cosmopedia-v2/train-00022-of-00104.parquet",
+        "cosmopedia-v2/train-00023-of-00104.parquet",
+        "cosmopedia-v2/train-00024-of-00104.parquet",
+        "cosmopedia-v2/train-00025-of-00104.parquet",
+        "cosmopedia-v2/train-00026-of-00104.parquet",
+        "cosmopedia-v2/train-00027-of-00104.parquet",
+        "cosmopedia-v2/train-00028-of-00104.parquet",
+        "cosmopedia-v2/train-00029-of-00104.parquet",
+        "cosmopedia-v2/train-00030-of-00104.parquet",
+        "cosmopedia-v2/train-00031-of-00104.parquet",
+        "cosmopedia-v2/train-00032-of-00104.parquet",
+        "cosmopedia-v2/train-00033-of-00104.parquet",
+        "cosmopedia-v2/train-00034-of-00104.parquet",
+        "cosmopedia-v2/train-00035-of-00104.parquet",
+        "cosmopedia-v2/train-00036-of-00104.parquet",
+        "cosmopedia-v2/train-00037-of-00104.parquet",
+        "cosmopedia-v2/train-00038-of-00104.parquet",
+        "cosmopedia-v2/train-00039-of-00104.parquet",
+        "cosmopedia-v2/train-00040-of-00104.parquet",
+        "cosmopedia-v2/train-00041-of-00104.parquet",
+        "cosmopedia-v2/train-00042-of-00104.parquet",
+        "cosmopedia-v2/train-00043-of-00104.parquet",
+        "cosmopedia-v2/train-00044-of-00104.parquet",
+        "cosmopedia-v2/train-00045-of-00104.parquet",
+        "cosmopedia-v2/train-00046-of-00104.parquet",
+        "cosmopedia-v2/train-00047-of-00104.parquet",
+        "cosmopedia-v2/train-00048-of-00104.parquet",
+        "cosmopedia-v2/train-00049-of-00104.parquet",
+        "cosmopedia-v2/train-00050-of-00104.parquet",
+        "cosmopedia-v2/train-00051-of-00104.parquet",
+        "cosmopedia-v2/train-00052-of-00104.parquet",
+        "cosmopedia-v2/train-00053-of-00104.parquet",
+        "cosmopedia-v2/train-00054-of-00104.parquet",
+        "cosmopedia-v2/train-00055-of-00104.parquet",
+        "cosmopedia-v2/train-00056-of-00104.parquet",
+        "cosmopedia-v2/train-00057-of-00104.parquet",
+        "cosmopedia-v2/train-00058-of-00104.parquet",
+        "cosmopedia-v2/train-00059-of-00104.parquet",
+        "cosmopedia-v2/train-00060-of-00104.parquet",
+        "cosmopedia-v2/train-00061-of-00104.parquet",
+        "cosmopedia-v2/train-00062-of-00104.parquet",
+        "cosmopedia-v2/train-00063-of-00104.parquet",
+        "cosmopedia-v2/train-00064-of-00104.parquet",
+        "cosmopedia-v2/train-00065-of-00104.parquet",
+        "cosmopedia-v2/train-00066-of-00104.parquet",
+        "cosmopedia-v2/train-00067-of-00104.parquet",
+        "cosmopedia-v2/train-00068-of-00104.parquet",
+        "cosmopedia-v2/train-00069-of-00104.parquet",
+        "cosmopedia-v2/train-00070-of-00104.parquet",
+        "cosmopedia-v2/train-00071-of-00104.parquet",
+        "cosmopedia-v2/train-00072-of-00104.parquet",
+        "cosmopedia-v2/train-00073-of-00104.parquet",
+        "cosmopedia-v2/train-00074-of-00104.parquet",
+        "cosmopedia-v2/train-00075-of-00104.parquet",
+        "cosmopedia-v2/train-00076-of-00104.parquet",
+        "cosmopedia-v2/train-00077-of-00104.parquet",
+        "cosmopedia-v2/train-00078-of-00104.parquet",
+        "cosmopedia-v2/train-00079-of-00104.parquet",
+        "cosmopedia-v2/train-00080-of-00104.parquet",
+        "cosmopedia-v2/train-00081-of-00104.parquet",
+        "cosmopedia-v2/train-00082-of-00104.parquet",
+        "cosmopedia-v2/train-00083-of-00104.parquet",
+        "cosmopedia-v2/train-00084-of-00104.parquet",
+        "cosmopedia-v2/train-00085-of-00104.parquet",
+        "cosmopedia-v2/train-00086-of-00104.parquet",
+        "cosmopedia-v2/train-00087-of-00104.parquet",
+        "cosmopedia-v2/train-00088-of-00104.parquet",
+        "cosmopedia-v2/train-00089-of-00104.parquet",
+        "cosmopedia-v2/train-00090-of-00104.parquet",
+        "cosmopedia-v2/train-00091-of-00104.parquet",
+        "cosmopedia-v2/train-00092-of-00104.parquet",
+        "cosmopedia-v2/train-00093-of-00104.parquet",
+        "cosmopedia-v2/train-00094-of-00104.parquet",
+        "cosmopedia-v2/train-00095-of-00104.parquet",
+        "cosmopedia-v2/train-00096-of-00104.parquet",
+        "cosmopedia-v2/train-00097-of-00104.parquet",
+        "cosmopedia-v2/train-00098-of-00104.parquet",
+        "cosmopedia-v2/train-00099-of-00104.parquet",
+        "cosmopedia-v2/train-00100-of-00104.parquet",
+        "cosmopedia-v2/train-00101-of-00104.parquet",
+        "cosmopedia-v2/train-00102-of-00104.parquet",
+        "cosmopedia-v2/train-00103-of-00104.parquet"
+      ],
+      "columns": [
+        "text"
+      ],
+      "license": "odc-by"
+    },
+    "edu": {
+      "repo": "HuggingFaceFW/fineweb-edu",
+      "sha": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+      "paths": [
+        "sample/10BT/000_00000.parquet",
+        "sample/10BT/001_00000.parquet",
+        "sample/10BT/002_00000.parquet",
+        "sample/10BT/003_00000.parquet",
+        "sample/10BT/004_00000.parquet",
+        "sample/10BT/005_00000.parquet",
+        "sample/10BT/006_00000.parquet",
+        "sample/10BT/007_00000.parquet",
+        "sample/10BT/008_00000.parquet",
+        "sample/10BT/009_00000.parquet",
+        "sample/10BT/010_00000.parquet",
+        "sample/10BT/011_00000.parquet",
+        "sample/10BT/012_00000.parquet",
+        "sample/10BT/013_00000.parquet"
+      ],
+      "columns": [
+        "text"
+      ],
+      "license": "odc-by"
+    },
+    "finemath": {
+      "repo": "HuggingFaceTB/finemath",
+      "sha": "e92b25a616738fe95dc186b64dfb19f9c8525594",
+      "paths": [
+        "finemath-4plus/train-00000-of-00064.parquet",
+        "finemath-4plus/train-00001-of-00064.parquet",
+        "finemath-4plus/train-00002-of-00064.parquet",
+        "finemath-4plus/train-00003-of-00064.parquet",
+        "finemath-4plus/train-00004-of-00064.parquet",
+        "finemath-4plus/train-00005-of-00064.parquet",
+        "finemath-4plus/train-00006-of-00064.parquet",
+        "finemath-4plus/train-00007-of-00064.parquet",
+        "finemath-4plus/train-00008-of-00064.parquet",
+        "finemath-4plus/train-00009-of-00064.parquet",
+        "finemath-4plus/train-00010-of-00064.parquet",
+        "finemath-4plus/train-00011-of-00064.parquet",
+        "finemath-4plus/train-00012-of-00064.parquet",
+        "finemath-4plus/train-00013-of-00064.parquet",
+        "finemath-4plus/train-00014-of-00064.parquet",
+        "finemath-4plus/train-00015-of-00064.parquet",
+        "finemath-4plus/train-00016-of-00064.parquet",
+        "finemath-4plus/train-00017-of-00064.parquet",
+        "finemath-4plus/train-00018-of-00064.parquet",
+        "finemath-4plus/train-00019-of-00064.parquet",
+        "finemath-4plus/train-00020-of-00064.parquet",
+        "finemath-4plus/train-00021-of-00064.parquet",
+        "finemath-4plus/train-00022-of-00064.parquet",
+        "finemath-4plus/train-00023-of-00064.parquet",
+        "finemath-4plus/train-00024-of-00064.parquet",
+        "finemath-4plus/train-00025-of-00064.parquet",
+        "finemath-4plus/train-00026-of-00064.parquet",
+        "finemath-4plus/train-00027-of-00064.parquet",
+        "finemath-4plus/train-00028-of-00064.parquet",
+        "finemath-4plus/train-00029-of-00064.parquet",
+        "finemath-4plus/train-00030-of-00064.parquet",
+        "finemath-4plus/train-00031-of-00064.parquet",
+        "finemath-4plus/train-00032-of-00064.parquet",
+        "finemath-4plus/train-00033-of-00064.parquet",
+        "finemath-4plus/train-00034-of-00064.parquet",
+        "finemath-4plus/train-00035-of-00064.parquet",
+        "finemath-4plus/train-00036-of-00064.parquet",
+        "finemath-4plus/train-00037-of-00064.parquet",
+        "finemath-4plus/train-00038-of-00064.parquet",
+        "finemath-4plus/train-00039-of-00064.parquet",
+        "finemath-4plus/train-00040-of-00064.parquet",
+        "finemath-4plus/train-00041-of-00064.parquet",
+        "finemath-4plus/train-00042-of-00064.parquet",
+        "finemath-4plus/train-00043-of-00064.parquet",
+        "finemath-4plus/train-00044-of-00064.parquet",
+        "finemath-4plus/train-00045-of-00064.parquet",
+        "finemath-4plus/train-00046-of-00064.parquet",
+        "finemath-4plus/train-00047-of-00064.parquet",
+        "finemath-4plus/train-00048-of-00064.parquet",
+        "finemath-4plus/train-00049-of-00064.parquet",
+        "finemath-4plus/train-00050-of-00064.parquet",
+        "finemath-4plus/train-00051-of-00064.parquet",
+        "finemath-4plus/train-00052-of-00064.parquet",
+        "finemath-4plus/train-00053-of-00064.parquet",
+        "finemath-4plus/train-00054-of-00064.parquet",
+        "finemath-4plus/train-00055-of-00064.parquet",
+        "finemath-4plus/train-00056-of-00064.parquet",
+        "finemath-4plus/train-00057-of-00064.parquet",
+        "finemath-4plus/train-00058-of-00064.parquet",
+        "finemath-4plus/train-00059-of-00064.parquet",
+        "finemath-4plus/train-00060-of-00064.parquet",
+        "finemath-4plus/train-00061-of-00064.parquet",
+        "finemath-4plus/train-00062-of-00064.parquet",
+        "finemath-4plus/train-00063-of-00064.parquet"
+      ],
+      "columns": [
+        "text"
+      ],
+      "license": "odc-by"
+    },
+    "gsm": {
+      "repo": "openai/gsm8k",
+      "sha": "740312add88f781978c0658806c59bc2815b9866",
+      "paths": [
+        "main/train-00000-of-00001.parquet"
+      ],
+      "columns": null,
+      "license": [
+        "mit"
+      ]
+    },
+    "arc_easy": {
+      "repo": "allenai/ai2_arc",
+      "sha": "210d026faf9955653af8916fad021475a3f00453",
+      "paths": [
+        "ARC-Easy/train-00000-of-00001.parquet"
+      ],
+      "columns": null,
+      "license": [
+        "cc-by-sa-4.0"
+      ]
+    },
+    "sciq": {
+      "repo": "allenai/sciq",
+      "sha": "2c94ad3e1aafab77146f384e23536f97a4849815",
+      "paths": [
+        "data/train-00000-of-00001.parquet"
+      ],
+      "columns": null,
+      "license": [
+        "cc-by-nc-3.0"
+      ]
+    },
+    "squad": {
+      "repo": "rajpurkar/squad",
+      "sha": "7b6d24c440a36b6815f21b70d25016731768db1f",
+      "paths": [
+        "plain_text/train-00000-of-00001.parquet"
+      ],
+      "columns": null,
+      "license": "cc-by-sa-4.0"
+    },
+    "talk": {
+      "repo": "HuggingFaceTB/smol-smoltalk",
+      "sha": "f73fe857d519ff6ac5af2ea67c4d3834da7b8bcc",
+      "paths": [
+        "data/train-00000-of-00004.parquet",
+        "data/train-00001-of-00004.parquet",
+        "data/train-00002-of-00004.parquet",
+        "data/train-00003-of-00004.parquet"
+      ],
+      "columns": [
+        "messages"
+      ],
+      "license": "apache-2.0"
+    },
+    "boolq": {
+      "repo": "google/boolq",
+      "sha": "35b264d03638db9f4ce671b711558bf7ff0f80d5",
+      "paths": [
+        "data/train-00000-of-00001.parquet"
+      ],
+      "columns": null,
+      "license": [
+        "cc-by-sa-3.0"
+      ]
+    },
+    "ropes": {
+      "repo": "allenai/ropes",
+      "sha": "d59f1e2ee2b423d7c6ba71edd47fceb4158b07dd",
+      "paths": [
+        "plain_text/train-00000-of-00001.parquet"
+      ],
+      "columns": null,
+      "license": [
+        "cc-by-4.0"
+      ]
+    },
+    "openbook": {
+      "repo": "allenai/openbookqa",
+      "sha": "388097ea7776314e93a529163e0fea805b8a6454",
+      "paths": [
+        "additional/train-00000-of-00001.parquet"
+      ],
+      "columns": null,
+      "license": [
+        "unknown"
+      ]
+    }
+  },
+  "notes": [
+    "The matched baseline runs V147 inference with the original full V146 weights.",
+    "GSM generation uses the first four grouped validation prompts, 256 generated tokens and EOS required.",
+    "Numbers are diagnostics from training-split validation. No claim of test set performance.",
+    "Document fit includes BOS and excludes the predicted EOS. QA fit includes question, newline and complete answer.",
+    "All GSM train records and first 512 records per other source. Log loss averages examples per family.",
+    "No new official test data used. Overlap with prior training or web text remains possible."
+  ]
+}
