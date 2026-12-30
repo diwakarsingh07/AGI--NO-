@@ -97,28 +97,37 @@ def extract_specialist_spec(text: str) -> Optional[dict[str, Any]]:
     source = code_match.group(1).strip()
 
     def _field(label: str) -> str:
-        m = re.search(rf"(?im)^{label}\s*:\s*(.+)$", text)
-        return m.group(1).strip().strip("`'\"") if m else ""
+        m = re.search(rf"(?im)^(?:\*\*|__)?{label}(?:\*\*|__)?\s*:\s*(.+)$", text)
+        return m.group(1).strip().strip("`'\"*") if m else ""
 
     name = _field("NAME")
     domain = _field("DOMAIN") or "general"
     description = _field("DESCRIPTION")
 
     patterns: list[str] = []
-    pat_block = re.search(r"(?is)^PATTERNS?\s*:\s*(.+?)(?=^(?:DESCRIPTION|TESTS?|```)|\Z)", text, flags=re.MULTILINE)
+    pat_block = re.search(
+        r"(?is)^(?:\*\*|__)?PATTERNS?(?:\*\*|__)?\s*:\s*(.+?)(?=^(?:\*\*|__)?(?:DESCRIPTION|TESTS?|```)|\Z)",
+        text,
+        flags=re.MULTILINE,
+    )
     if pat_block:
         for line in pat_block.group(1).splitlines():
-            line = line.strip().lstrip("-*").strip().strip("`'\"")
+            line = line.strip().lstrip("-*•").strip().strip("`'\"")
             if line:
                 patterns.append(line)
 
     tests: list[dict[str, str]] = []
-    test_block = re.search(r"(?is)^TESTS?\s*:\s*(.+?)(?=^```|\Z)", text, flags=re.MULTILINE)
+    test_block = re.search(
+        r"(?is)^(?:\*\*|__)?TESTS?(?:\*\*|__)?\s*:\s*(.+?)(?=^(?:\*\*|__)?[A-Z_]+:|```|\Z)",
+        text,
+        flags=re.MULTILINE,
+    )
     if test_block:
         for line in test_block.group(1).splitlines():
-            line = line.strip().lstrip("-*").strip()
-            if "=>" in line:
-                inp, exp = line.split("=>", 1)
+            line = line.strip().lstrip("-*•").strip()
+            sep = "=>" if "=>" in line else ("->" if "->" in line else None)
+            if sep:
+                inp, exp = line.split(sep, 1)
                 inp = inp.strip().strip("`'\"")
                 exp = exp.strip().strip("`'\"")
                 if inp:
@@ -137,22 +146,26 @@ def extract_specialist_spec(text: str) -> Optional[dict[str, Any]]:
 
 
 _EVOLVE_SYSTEM = (
-    "You are JARVIS's Specialist Factory. Do NOT return JSON.\n"
-    "Reply using EXACTLY this plain-text format:\n"
-    "NAME: snake_case_name\n"
-    "DOMAIN: short_domain\n"
-    "DESCRIPTION: one sentence\n"
+    "You are JARVIS's Specialist Factory. Write a tiny, exact Python specialist.\n"
+    "Use ONLY this exact plain-text template (no extra prose):\n\n"
+    "NAME: double_number\n"
+    "DOMAIN: arithmetic\n"
+    "DESCRIPTION: Doubles a given number.\n"
     "PATTERNS:\n"
-    "- regex_matching_query\n"
+    "- double\\s+\\d+\n"
     "TESTS:\n"
-    "- sample input => exact expected output\n"
-    "- another input => exact expected output\n"
+    "- double 5 => 10\n"
+    "- double 12 => 24\n"
     "```python\n"
     "import re\n\n"
     "def solve(query: str):\n"
-    "    ...\n"
-    "```\n"
-    "Rules: use ONLY stdlib math/re/decimal/fractions/sympy. Never import os/sys/subprocess/socket or call eval/exec/open."
+    "    m = re.search(r'double\\s+(\\d+)', query, re.I)\n"
+    "    return str(int(m.group(1)) * 2) if m else None\n"
+    "```\n\n"
+    "Rules:\n"
+    "1. Use ONLY stdlib math/re/decimal/fractions/sympy (NEVER import os/sys/subprocess/socket or call eval/exec/open).\n"
+    "2. `solve(query: str)` MUST return a string matching the exact expected output in TESTS.\n"
+    "3. Keep regexes flexible enough to match variations like 'convert 100 C to F' or 'circle area r=5'."
 )
 
 

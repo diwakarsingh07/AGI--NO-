@@ -85,11 +85,10 @@ def search_local_docs(topic: str, root: Path | str = ".", max_results: int = 3) 
             text = path.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        low = text.lower()
-        distinct_hits = sum(1 for kw in keywords if kw in low)
-        # Skip boilerplate README.md unless topic matches strongly outside command examples
-        if path.name.lower() == "readme.md" and distinct_hits < max(2, len(keywords)):
+        # Skip repo meta-docs so example commands never pollute domain research
+        if path.name.lower() in {"readme.md", "roadmap.md"}:
             continue
+        low = text.lower()
         score = sum(low.count(kw) for kw in keywords)
         if score <= 0:
             continue

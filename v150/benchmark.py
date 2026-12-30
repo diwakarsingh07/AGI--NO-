@@ -102,6 +102,9 @@ def _eval_phase1_evolution(generate_fn: Optional[Callable[[str, str], str]]) -> 
                 "probe_ok": probe_ok,
                 "probe_answer": probe_ans,
                 "expected": item["expected"],
+                "reason": res.get("reason") if not ok else None,
+                "failures": res.get("failures") if not ok else None,
+                "raw_preview": res.get("raw_preview") if not ok else None,
             })
         n = len(EVOLVE_BENCHMARK_TASKS)
         lo, hi = wilson_ci(passed, n)
