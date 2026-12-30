@@ -4,3 +4,6 @@ __pycache__/
 *.db
 /tasks/
 /local101/
+/v149_data/
+/runs/
+/cache/

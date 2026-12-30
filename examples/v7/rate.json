@@ -1,5 +1,0 @@
-{
-  "name": "rate",
-  "examples": {"Mira": 20, "Nova": 11},
-  "checks": {"Luma": "25/2"}
-}

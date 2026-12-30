@@ -1,5 +1,0 @@
-{
-  "pattern": "How far did {name} travel?",
-  "examples": {"Mira":"60", "Nova":"77"},
-  "checks": {"Luma":"25"}
-}
