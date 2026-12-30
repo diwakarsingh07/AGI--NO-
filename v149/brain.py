@@ -23,25 +23,43 @@ DEFAULT_MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
 class HFLocalBrain:
     """Lazy wrapper around a small HuggingFace Instruct model for Colab/GPU."""
 
-    def __init__(self, model_id: str = DEFAULT_MODEL_ID, device_map: str = "auto") -> None:
+    def __init__(
+        self,
+        model_id: str = DEFAULT_MODEL_ID,
+        device_map: str = "auto",
+        adapter_dir: str = "v149_data/lora_adapter",
+    ) -> None:
         self.model_id = model_id
         self.device_map = device_map
+        self.adapter_dir = adapter_dir
         self._tok: Any = None
         self._model: Any = None
+        self.adapter_loaded: bool = False
 
     def load(self) -> None:
         if self._model is not None:
             return
+        from pathlib import Path
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         dtype = torch.float16 if torch.cuda.is_available() else torch.float32
         self._tok = AutoTokenizer.from_pretrained(self.model_id)
-        self._model = AutoModelForCausalLM.from_pretrained(
+        base = AutoModelForCausalLM.from_pretrained(
             self.model_id,
             torch_dtype=dtype,
             device_map=self.device_map if torch.cuda.is_available() else None,
         )
+        adapter_cfg = Path(self.adapter_dir) / "adapter_config.json"
+        if adapter_cfg.is_file():
+            try:
+                from peft import PeftModel
+
+                base = PeftModel.from_pretrained(base, self.adapter_dir)
+                self.adapter_loaded = True
+            except Exception:
+                self.adapter_loaded = False
+        self._model = base
         self._model.eval()
 
     def generate(self, system: str, user: str, max_new_tokens: int = 512, temperature: float = 0.2) -> str:

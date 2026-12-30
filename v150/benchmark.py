@@ -15,6 +15,9 @@ from v149.consolidate import consolidate, consolidate_lora, log_verified_trace
 from v149.dispatcher import dispatch
 from v149.registry import SpecialistRegistry
 from v149.research import conduct_research
+from jack01.word_math import eval_word_problems
+from jack01.codeact_bench import eval_codeact_20
+from jack01.consolidation import post_lora_regression_gate
 
 
 EVOLVE_BENCHMARK_TASKS = [
@@ -232,14 +235,20 @@ def _eval_phase4_consolidation(run_lora: bool, model_id: str) -> dict[str, Any]:
         base_check = consolidate(traces_path=traces, notes_path=notes, weights_path="missing.pt", out_dir=root / "c_out")
         out: dict[str, Any] = {"v147_consolidation_check": base_check}
         if run_lora:
-            out["lora_consolidation"] = consolidate_lora(
+            lora_res = consolidate_lora(
                 model_id=model_id,
                 traces_path=traces,
                 notes_path=notes,
-                out_dir=root / "lora_out",
+                out_dir=Path("v149_data/lora_adapter"),
                 min_examples=5,
                 steps=8,
             )
+            if lora_res.get("adapter_saved"):
+                lora_res["regression_gate"] = post_lora_regression_gate(
+                    {"nll_improvement": 0.0},
+                    {"nll_improvement": round(lora_res["before_nll"] - lora_res["after_nll"], 4)},
+                )
+            out["lora_consolidation"] = lora_res
         return out
 
 
@@ -262,7 +271,7 @@ def run_full_report(
         gen_fn = lambda s, u: brain.generate(s, u)
 
     report = {
-        "version": "150.0.0",
+        "version": "Jack-01",
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "model_id": model_id if live_brain else None,
         "phase_0_foundation": {
@@ -273,6 +282,8 @@ def run_full_report(
         "phase_2_research": _eval_phase2_research(offline=offline_research),
         "phase_3_autonomous_loop": _eval_phase3_autonomous_loop(gen_fn),
         "phase_4_consolidation": _eval_phase4_consolidation(run_lora=run_lora, model_id=model_id),
+        "jack01_word_math_50": eval_word_problems(gen_fn) if gen_fn is not None else {"mode": "skipped_no_brain", "n": 50},
+        "jack01_codeact_20": eval_codeact_20(gen_fn) if gen_fn is not None else {"mode": "skipped_no_brain", "n": 20},
         "total_elapsed_s": round(time.perf_counter() - t0, 2),
     }
     dest = Path(out_path)

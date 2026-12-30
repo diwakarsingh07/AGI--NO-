@@ -13,6 +13,9 @@ from jack01.brains import check_ram_headroom, select_best_brain
 from jack01.consolidation import build_replay_mixed_dataset, post_lora_regression_gate, load_hf_with_optional_lora
 from jack01.voice_vision import speak_text
 from jack01.autonomy import scan_memory_gaps, critic_verify, BudgetGuard, AuditLog, snapshot_and_rollback
+from jack01.word_math import word_problem_suite_50, solve_word_problem
+from jack01.codeact_bench import CODEACT_BENCHMARK_20, eval_codeact_20
+from jack01.consolidation import extract_failure_repair_pairs
 import jarvis
 
 
@@ -120,6 +123,33 @@ class OsBrainConsolidationAutonomyTests(unittest.TestCase):
             self.assertTrue(Path(snap["snapshot"]).is_file())
 
         self.assertEqual(jarvis.main(["jack01"]), 0)
+
+
+class WordMathAndCodeActBenchTests(unittest.TestCase):
+    def test_word_problem_suite_and_translator(self):
+        suite = word_problem_suite_50()
+        self.assertEqual(len(suite), 50)
+        res = solve_word_problem(
+            "Ravi buys 3 notebooks at 12 each.",
+            generate_fn=lambda _s, _u: "```python\nprint(3 * 12)\n```",
+        )
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["answer"], "36")
+
+    def test_codeact_20_suite_structure(self):
+        self.assertEqual(len(CODEACT_BENCHMARK_20), 20)
+        rep = eval_codeact_20(lambda _s, _u: "```python\nprint(50)\n```")
+        self.assertEqual(rep["n"], 20)
+        self.assertGreaterEqual(rep["passed"], 1)
+
+    def test_failure_repair_pairs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            mem = WorldMemory(Path(tmp) / "rep.db")
+            mem.remember_episode("hard q", "", "codeact_failed", verified=False, error="err")
+            mem.remember_episode("hard q", "42", "codeact", verified=True)
+            pairs = extract_failure_repair_pairs(mem)
+            self.assertEqual(len(pairs), 1)
+            self.assertEqual(pairs[0]["answer"], "42")
 
 
 if __name__ == "__main__":

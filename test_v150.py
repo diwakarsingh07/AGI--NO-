@@ -80,7 +80,7 @@ class LoraAndReportTests(unittest.TestCase):
             )
             self.assertTrue(out.is_file())
             loaded = json.loads(out.read_text(encoding="utf-8"))
-            self.assertEqual(loaded["version"], "150.0.0")
+            self.assertEqual(loaded["version"], "Jack-01")
             self.assertEqual(loaded["phase_0_foundation"]["symbolic_math_50"]["correct"], 50)
             self.assertTrue(loaded["phase_2_research"]["target_met"])
             self.assertTrue(loaded["phase_3_autonomous_loop"]["reflex_speed_target_met"])

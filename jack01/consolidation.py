@@ -40,6 +40,24 @@ def post_lora_regression_gate(
     return {"promoted": len(regressions) == 0, "regressions": regressions}
 
 
+from v151.memory import WorldMemory
+
+
+def extract_failure_repair_pairs(mem: WorldMemory) -> list[dict[str, str]]:
+    """T078: Pair previously failed episodes with later verified repairs for the same query."""
+    with mem._tx() as conn:
+        failed = {
+            r["query"].strip().lower(): r["query"]
+            for r in conn.execute("SELECT query FROM episodes WHERE verified = 0").fetchall()
+        }
+        repaired = conn.execute("SELECT query, answer FROM episodes WHERE verified = 1").fetchall()
+    pairs: list[dict[str, str]] = []
+    for r in repaired:
+        if r["query"].strip().lower() in failed:
+            pairs.append({"question": r["query"], "answer": r["answer"]})
+    return pairs
+
+
 def load_hf_with_optional_lora(model_id: str, adapter_dir: str | Path = "v149_data/lora_adapter") -> dict[str, Any]:
     """T075: Check and load a saved PEFT LoRA adapter on top of the base 1.5B brain."""
     adapter = Path(adapter_dir)

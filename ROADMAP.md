@@ -1,7 +1,7 @@
 # JARVIS Master AGI Roadmap · 100 Targets (`AGI--NO-`)
 
 One open map, **100 concrete targets (1% each)** across 10 tracks.
-**Honest Verified Progress: `69 / 100` (`69%`)** as of **`Jack-01`**.
+**Honest Verified Progress: `70 / 100` (`70%`)** as of **`Jack-01`**.
 
 > Rule: A target is marked `[x]` **only** when code + tests or live runs actually verify it.
 
@@ -91,7 +91,7 @@ One open map, **100 concrete targets (1% each)** across 10 tracks.
 - [ ] **T069** Head-to-head eval comparing 33M vs 1.5B Q4 vs 1.5B FP16 vs Hybrid API
 - [ ] **T070** One-command Windows portable setup script (no manual config)
 
-## Track 8 · Sleep Consolidation & Continual Weight Improvement (`7/10`)
+## Track 8 · Sleep Consolidation & Continual Weight Improvement (`8/10`)
 - [x] **T071** Verified-only trace logger (`verified_traces.jsonl`)
 - [x] **T072** Gated V147 weight consolidation (`consolidate` + `should_promote`)
 - [x] **T073** 1.5B LoRA sleep adapter training (`consolidate_lora`, `NLL 4.48 -> 3.87`)
@@ -99,7 +99,7 @@ One open map, **100 concrete targets (1% each)** across 10 tracks.
 - [x] **T075** Load saved LoRA adapter helper (`jack01/consolidation.py`)
 - [x] **T076** Mix general replay data into LoRA consolidation (`jack01/consolidation.py`)
 - [x] **T077** Hard post-LoRA regression gate (`jack01/consolidation.py`)
-- [ ] **T078** Failure-driven training: convert `codeact_failed` repairs into DPO/SFT pairs
+- [x] **T078** Failure-driven training: convert `codeact_failed` repairs into DPO/SFT pairs (`jack01/consolidation.py`)
 - [ ] **T079** Curriculum scheduler on Colab for the custom 33M scratch model (`> 2,000` steps)
 - [ ] **T080** Automated nightly Colab sync & adapter versioning
 
