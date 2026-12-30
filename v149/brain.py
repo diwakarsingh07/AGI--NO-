@@ -12,7 +12,7 @@ import json
 import re
 from typing import Any, Callable, Optional
 
-from .factory import build_and_register
+from .factory import build_and_register, DEFAULT_SPECIALISTS_DIR
 from .registry import SpecialistRegistry, DEFAULT_REGISTRY_PATH
 from .research import conduct_research, DEFAULT_NOTES_PATH
 
@@ -161,6 +161,7 @@ def evolve_specialist(
     generate_fn: Callable[[str, str], str],
     registry: Optional[SpecialistRegistry] = None,
     registry_path: str = str(DEFAULT_REGISTRY_PATH),
+    specialists_dir: Any = DEFAULT_SPECIALISTS_DIR,
     max_attempts: int = 2,
 ) -> dict[str, Any]:
     """Ask the 1B brain to write a Python specialist, audit & test it, retry on failure."""
@@ -186,6 +187,7 @@ def evolve_specialist(
             source=str(payload["source"]),
             tests=list(payload["tests"]),
             registry=reg,
+            specialists_dir=specialists_dir,
             description=str(payload.get("description", task)),
         )
         result["attempt"] = attempt

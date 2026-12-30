@@ -1,12 +1,14 @@
-"""Single clean CLI entry point for JARVIS V149 (AGI--NO-).
+"""Single clean CLI entry point for JARVIS V150 (AGI--NO-).
 
 Subcommands:
-  python jarvis.py ask "<prompt>" [--math] [--research] [--offline] [--weights weights/model.pt]
+  python jarvis.py ask "<prompt>" [--math] [--research] [--evolve] [--offline]
   python jarvis.py research "<topic>" [--offline] [--max-sources 3]
+  python jarvis.py evolve "<task>" [--model Qwen/Qwen2.5-1.5B-Instruct] [--attempts 3]
   python jarvis.py notes [query]
   python jarvis.py specialists
-  python jarvis.py consolidate [--weights weights/model.pt] [--min-examples 5] [--steps 20]
+  python jarvis.py consolidate [--weights weights/model.pt] [--lora] [--min-examples 5]
   python jarvis.py eval [--weights weights/model.pt] [--json out.json]
+  python jarvis.py report [--out jarvis_v150_report.json] [--live-brain] [--lora] [--offline]
   python jarvis.py train --stage foundation|reasoning|general --initial <pt> --out <dir>
   python jarvis.py test
   python jarvis.py info
@@ -18,23 +20,33 @@ import json
 import unittest
 from pathlib import Path
 
-from v149 import __version__
+from v150 import __version__
+from v150.benchmark import run_full_report
 from v149.dispatcher import dispatch
 from v149.registry import SpecialistRegistry
 from v149.research import conduct_research, list_notes
-from v149.consolidate import consolidate
+from v149.consolidate import consolidate, consolidate_lora
 from v148.eval import eval_symbolic_baseline, eval_relation_suite
 from v148.train import STAGE_PROFILES
 
 
 def cmd_ask(args: argparse.Namespace) -> int:
+    gen_fn = None
+    if args.evolve:
+        from v149.brain import HFLocalBrain
+
+        brain = HFLocalBrain(model_id=args.model)
+        gen_fn = lambda s, u: brain.generate(s, u)
+
     res = dispatch(
         args.prompt,
         weights_path=args.weights,
         limit=args.limit,
         force_math=args.math,
+        auto_evolve=args.evolve,
         auto_research=args.research,
         offline=args.offline,
+        generate_fn=gen_fn,
     )
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return 0
@@ -63,13 +75,34 @@ def cmd_specialists(_args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_consolidate(args: argparse.Namespace) -> int:
-    result = consolidate(
-        weights_path=args.weights,
-        min_examples=args.min_examples,
-        steps=args.steps,
-        lr=args.lr,
+def cmd_evolve(args: argparse.Namespace) -> int:
+    from v149.brain import HFLocalBrain, evolve_specialist
+
+    brain = HFLocalBrain(model_id=args.model)
+    result = evolve_specialist(
+        task=args.task,
+        generate_fn=lambda sys_p, usr_p: brain.generate(sys_p, usr_p),
+        max_attempts=args.attempts,
     )
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0 if result.get("registered") else 1
+
+
+def cmd_consolidate(args: argparse.Namespace) -> int:
+    if args.lora:
+        result = consolidate_lora(
+            model_id=args.model,
+            min_examples=args.min_examples,
+            steps=args.steps,
+            lr=args.lr,
+        )
+    else:
+        result = consolidate(
+            weights_path=args.weights,
+            min_examples=args.min_examples,
+            steps=args.steps,
+            lr=args.lr,
+        )
     print(json.dumps(result, indent=2))
     return 0
 
@@ -101,6 +134,19 @@ def cmd_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_report(args: argparse.Namespace) -> int:
+    report = run_full_report(
+        out_path=args.out,
+        live_brain=args.live_brain,
+        run_lora=args.lora,
+        offline_research=args.offline,
+        model_id=args.model,
+        include_unit_tests=not args.no_tests,
+    )
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0
+
+
 def cmd_train(args: argparse.Namespace) -> int:
     from v147.data import fetch
     from v148.train import run_stage
@@ -128,23 +174,10 @@ def cmd_train(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_evolve(args: argparse.Namespace) -> int:
-    from v149.brain import HFLocalBrain, evolve_specialist
-
-    brain = HFLocalBrain(model_id=args.model)
-    result = evolve_specialist(
-        task=args.task,
-        generate_fn=lambda sys_p, usr_p: brain.generate(sys_p, usr_p),
-        max_attempts=args.attempts,
-    )
-    print(json.dumps(result, indent=2, ensure_ascii=False))
-    return 0 if result.get("registered") else 1
-
-
 def cmd_test(_args: argparse.Namespace) -> int:
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
-    for mod in ("test_v149", "test_v148", "test_v147"):
+    for mod in ("test_v150", "test_v149", "test_v148", "test_v147"):
         suite.addTests(loader.loadTestsFromName(mod))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     return 0 if result.wasSuccessful() else 1
@@ -158,28 +191,30 @@ def cmd_info(_args: argparse.Namespace) -> int:
         "name": "JARVIS (AGI--NO-)",
         "active_version": f"V{__version__}",
         "entry_point": "jarvis.py",
-        "colab_notebook": "JARVIS_V149_Colab.ipynb",
+        "colab_notebook": "JARVIS_Colab.ipynb",
         "weights_present": weights.is_file(),
         "weights_path": "weights/model.pt (untracked via .gitignore)",
         "registered_specialists": len(reg.entries),
         "stages": list(STAGE_PROFILES.keys()),
-        "test_suites": ["test_v149", "test_v148", "test_v147"],
+        "test_suites": ["test_v150", "test_v149", "test_v148", "test_v147"],
     }
     print(json.dumps(info, indent=2))
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="JARVIS V149 unified CLI")
+    parser = argparse.ArgumentParser(description="JARVIS V150 unified CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_ask = sub.add_parser("ask", help="Fast reflex dispatch (specialists -> math -> neural -> research)")
+    p_ask = sub.add_parser("ask", help="Fast reflex dispatch (specialists -> math -> neural -> evolve -> research)")
     p_ask.add_argument("prompt")
     p_ask.add_argument("--weights", default="weights/model.pt")
     p_ask.add_argument("--limit", type=int, default=256)
     p_ask.add_argument("--math", action="store_true")
-    p_ask.add_argument("--research", action="store_true", help="Fallback to open-domain research if no weights")
-    p_ask.add_argument("--offline", action="store_true", help="Use local docs only during research")
+    p_ask.add_argument("--evolve", action="store_true", help="Auto-evolve a specialist if unknown")
+    p_ask.add_argument("--research", action="store_true", help="Fallback to open-domain research if unknown")
+    p_ask.add_argument("--offline", action="store_true")
+    p_ask.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     p_ask.set_defaults(func=cmd_ask)
 
     p_res = sub.add_parser("research", help="Research any unseen/unspecific domain and save cited notes")
@@ -195,23 +230,34 @@ def main(argv: list[str] | None = None) -> int:
     p_spec = sub.add_parser("specialists", help="List registered verified specialists")
     p_spec.set_defaults(func=cmd_specialists)
 
-    p_evo = sub.add_parser("evolve", help="Use 1B/1.5B Colab brain to draft, audit, test & register a new specialist")
+    p_evo = sub.add_parser("evolve", help="Use 1.5B Colab brain to draft, audit, test & register a new specialist")
     p_evo.add_argument("task")
     p_evo.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
-    p_evo.add_argument("--attempts", type=int, default=2)
+    p_evo.add_argument("--attempts", type=int, default=3)
     p_evo.set_defaults(func=cmd_evolve)
 
-    p_con = sub.add_parser("consolidate", help="Sleep loop: pack verified traces & run gated neuron update")
+    p_con = sub.add_parser("consolidate", help="Sleep loop: pack verified traces & run gated neuron/LoRA update")
     p_con.add_argument("--weights", default="weights/model.pt")
+    p_con.add_argument("--lora", action="store_true")
+    p_con.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     p_con.add_argument("--min-examples", type=int, default=5)
     p_con.add_argument("--steps", type=int, default=20)
     p_con.add_argument("--lr", type=float, default=1e-5)
     p_con.set_defaults(func=cmd_consolidate)
 
-    p_eval = sub.add_parser("eval", help="Run grounded V148/V149 eval suite with Wilson 95%% CIs")
+    p_eval = sub.add_parser("eval", help="Run grounded math/relation eval suite with Wilson 95%% CIs")
     p_eval.add_argument("--weights", default="weights/model.pt")
     p_eval.add_argument("--json", default="")
     p_eval.set_defaults(func=cmd_eval)
+
+    p_rep = sub.add_parser("report", help="Run Phases 0-5 and export all-in-one JSON report")
+    p_rep.add_argument("--out", default="jarvis_v150_report.json")
+    p_rep.add_argument("--live-brain", action="store_true", help="Load 1.5B Colab brain for Phase 1 & 3")
+    p_rep.add_argument("--lora", action="store_true", help="Run Phase 4 LoRA sleep update")
+    p_rep.add_argument("--offline", action="store_true", help="Use offline docs for Phase 2 research")
+    p_rep.add_argument("--no-tests", action="store_true", help="Skip unittest runner inside report")
+    p_rep.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    p_rep.set_defaults(func=cmd_report)
 
     p_train = sub.add_parser("train", help="Run curriculum-staged training")
     p_train.add_argument("--stage", choices=list(STAGE_PROFILES), default="reasoning")
@@ -229,7 +275,7 @@ def main(argv: list[str] | None = None) -> int:
     p_train.add_argument("--seed", type=int, default=148)
     p_train.set_defaults(func=cmd_train)
 
-    p_test = sub.add_parser("test", help="Run V149, V148, and V147 unit tests")
+    p_test = sub.add_parser("test", help="Run V150, V149, V148, and V147 unit tests")
     p_test.set_defaults(func=cmd_test)
 
     p_info = sub.add_parser("info", help="Show active version and repo layout summary")

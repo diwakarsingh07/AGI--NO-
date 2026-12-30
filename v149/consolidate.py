@@ -188,3 +188,91 @@ def consolidate(
         "dataset_path": str(snap_path),
         "device": str(device),
     }
+
+
+def consolidate_lora(
+    model_id: str = "Qwen/Qwen2.5-1.5B-Instruct",
+    traces_path: Path | str = DEFAULT_TRACES_PATH,
+    notes_path: Path | str = DEFAULT_NOTES_PATH,
+    out_dir: Path | str = "v149_data/lora_adapter",
+    min_examples: int = 5,
+    steps: int = 12,
+    lr: float = 1e-4,
+) -> dict[str, Any]:
+    """Phase 4: Safe LoRA sleep consolidation for 1.5B HF models on Colab GPU.
+
+    Only saves the LoRA adapter if post-update NLL strictly improves over baseline.
+    """
+    dataset = build_consolidation_dataset(traces_path=traces_path, notes_path=notes_path)
+    if len(dataset) < min_examples:
+        return {
+            "status": "queued",
+            "reason": f"Need at least {min_examples} verified examples before LoRA update.",
+            "examples": len(dataset),
+            "adapter_saved": False,
+        }
+
+    try:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        from peft import LoraConfig, get_peft_model
+    except ImportError as exc:
+        return {
+            "status": "unavailable",
+            "reason": f"LoRA consolidation requires transformers + peft ({exc}).",
+            "examples": len(dataset),
+            "adapter_saved": False,
+        }
+
+    tok = AutoTokenizer.from_pretrained(model_id)
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+    base = AutoModelForCausalLM.from_pretrained(
+        model_id,
+        torch_dtype=dtype,
+        device_map="auto" if torch.cuda.is_available() else None,
+    )
+    lora_cfg = LoraConfig(r=8, lora_alpha=16, lora_dropout=0.05, target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM")
+    model = get_peft_model(base, lora_cfg)
+
+    encoded = []
+    for row in dataset:
+        text = f"Question: {row['question']}\nAnswer: {row['answer']}{tok.eos_token}"
+        ids = tok(text, return_tensors="pt", truncation=True, max_length=256)["input_ids"].to(model.device)
+        encoded.append(ids)
+
+    def _eval_nll() -> float:
+        model.eval()
+        with torch.no_grad():
+            losses = [float(model(input_ids=ids, labels=ids).loss) for ids in encoded]
+        return sum(losses) / len(losses)
+
+    before_nll = _eval_nll()
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr)
+    model.train()
+    for step in range(steps):
+        opt.zero_grad(set_to_none=True)
+        ids = encoded[step % len(encoded)]
+        loss_val = model(input_ids=ids, labels=ids).loss
+        loss_val.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+
+    after_nll = _eval_nll()
+    promoted = after_nll < before_nll
+    out = Path(out_dir)
+    if promoted:
+        out.mkdir(parents=True, exist_ok=True)
+        model.save_pretrained(str(out))
+
+    return {
+        "status": "promoted" if promoted else "rejected_no_improvement",
+        "model_id": model_id,
+        "examples": len(encoded),
+        "steps": steps,
+        "before_nll": round(before_nll, 4),
+        "after_nll": round(after_nll, 4),
+        "adapter_saved": promoted,
+        "adapter_dir": str(out) if promoted else None,
+    }
