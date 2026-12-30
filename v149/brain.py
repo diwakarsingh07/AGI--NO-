@@ -85,15 +85,74 @@ def extract_json_payload(text: str) -> Optional[dict[str, Any]]:
         return None
 
 
+def extract_specialist_spec(text: str) -> Optional[dict[str, Any]]:
+    """Parse a specialist spec from either tagged blocks (1.5B-friendly) or JSON."""
+    data = extract_json_payload(text)
+    if data and all(k in data for k in ("name", "domain", "patterns", "source", "tests")):
+        return data
+
+    code_match = re.search(r"```(?:python|py)?\s*\n(.*?)```", text, flags=re.DOTALL | re.IGNORECASE)
+    if not code_match:
+        return None
+    source = code_match.group(1).strip()
+
+    def _field(label: str) -> str:
+        m = re.search(rf"(?im)^{label}\s*:\s*(.+)$", text)
+        return m.group(1).strip().strip("`'\"") if m else ""
+
+    name = _field("NAME")
+    domain = _field("DOMAIN") or "general"
+    description = _field("DESCRIPTION")
+
+    patterns: list[str] = []
+    pat_block = re.search(r"(?is)^PATTERNS?\s*:\s*(.+?)(?=^(?:DESCRIPTION|TESTS?|```)|\Z)", text, flags=re.MULTILINE)
+    if pat_block:
+        for line in pat_block.group(1).splitlines():
+            line = line.strip().lstrip("-*").strip().strip("`'\"")
+            if line:
+                patterns.append(line)
+
+    tests: list[dict[str, str]] = []
+    test_block = re.search(r"(?is)^TESTS?\s*:\s*(.+?)(?=^```|\Z)", text, flags=re.MULTILINE)
+    if test_block:
+        for line in test_block.group(1).splitlines():
+            line = line.strip().lstrip("-*").strip()
+            if "=>" in line:
+                inp, exp = line.split("=>", 1)
+                inp = inp.strip().strip("`'\"")
+                exp = exp.strip().strip("`'\"")
+                if inp:
+                    tests.append({"input": inp, "expected": exp})
+
+    if not name or not patterns or not tests or "def solve" not in source:
+        return None
+    return {
+        "name": name,
+        "domain": domain,
+        "patterns": patterns,
+        "description": description,
+        "source": source,
+        "tests": tests,
+    }
+
+
 _EVOLVE_SYSTEM = (
-    "You are JARVIS's Specialist Factory. Return ONLY a single valid JSON object with keys:\n"
-    '  "name": snake_case alphanumeric identifier,\n'
-    '  "domain": short domain label,\n'
-    '  "patterns": list of 1-3 regex strings matching user queries,\n'
-    '  "description": one-sentence description,\n'
-    '  "source": Python code defining solve(query: str) -> str | None using ONLY stdlib math/re/decimal/fractions/sympy,\n'
-    '  "tests": list of at least 2 objects {"input": "...", "expected": "..."}.\n'
-    "Never import os, sys, subprocess, socket, pathlib, or call eval/exec/open."
+    "You are JARVIS's Specialist Factory. Do NOT return JSON.\n"
+    "Reply using EXACTLY this plain-text format:\n"
+    "NAME: snake_case_name\n"
+    "DOMAIN: short_domain\n"
+    "DESCRIPTION: one sentence\n"
+    "PATTERNS:\n"
+    "- regex_matching_query\n"
+    "TESTS:\n"
+    "- sample input => exact expected output\n"
+    "- another input => exact expected output\n"
+    "```python\n"
+    "import re\n\n"
+    "def solve(query: str):\n"
+    "    ...\n"
+    "```\n"
+    "Rules: use ONLY stdlib math/re/decimal/fractions/sympy. Never import os/sys/subprocess/socket or call eval/exec/open."
 )
 
 
@@ -112,18 +171,12 @@ def evolve_specialist(
     for attempt in range(1, max_attempts + 1):
         prompt = f"Build a reusable deterministic specialist for:\n{task}"
         if feedback:
-            prompt += f"\n\nPrevious attempt failed with:\n{feedback}\nFix it and return valid JSON only."
+            prompt += f"\n\nPrevious attempt failed with:\n{feedback}\nFix it using the exact required format."
         raw = generate_fn(_EVOLVE_SYSTEM, prompt)
-        payload = extract_json_payload(raw)
+        payload = extract_specialist_spec(raw)
         if not payload:
-            feedback = "Output was not a valid JSON object matching the required schema."
-            last_error = {"registered": False, "attempt": attempt, "reason": feedback}
-            continue
-        required = ("name", "domain", "patterns", "source", "tests")
-        missing = [k for k in required if k not in payload]
-        if missing:
-            feedback = f"Missing required keys: {missing}"
-            last_error = {"registered": False, "attempt": attempt, "reason": feedback}
+            feedback = "Reply did not include NAME, PATTERNS, TESTS (input => expected), and a ```python``` block with def solve(query)."
+            last_error = {"registered": False, "attempt": attempt, "reason": feedback, "raw_preview": raw[:300]}
             continue
 
         result = build_and_register(

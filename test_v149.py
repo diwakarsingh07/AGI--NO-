@@ -8,7 +8,7 @@ from v149.factory import audit_code, build_and_register
 from v149.research import plan_subqueries, conduct_research, list_notes
 from v149.consolidate import log_verified_trace, build_consolidation_dataset, consolidate
 from v149.dispatcher import dispatch
-from v149.brain import extract_json_payload, evolve_specialist, research_and_synthesize
+from v149.brain import extract_json_payload, extract_specialist_spec, evolve_specialist, research_and_synthesize
 import jarvis
 
 
@@ -142,6 +142,29 @@ class BrainTests(unittest.TestCase):
         data = extract_json_payload(raw)
         self.assertEqual(data["name"], "demo")
         self.assertIsNone(extract_json_payload("no json here"))
+
+    def test_extract_tagged_specialist(self):
+        raw = (
+            "NAME: celsius_to_fahrenheit\n"
+            "DOMAIN: temperature\n"
+            "DESCRIPTION: Convert C to F.\n"
+            "PATTERNS:\n"
+            "- C\\s+to\\s+F\n"
+            "TESTS:\n"
+            "- 0 C to F => 32\n"
+            "- 100 C to F => 212\n"
+            "```python\n"
+            "import re\n\n"
+            "def solve(query: str):\n"
+            "    m = re.search(r'(-?\\d+)\\s*C\\s+to\\s+F', query, re.I)\n"
+            "    return str(int(round(int(m.group(1))*9/5+32))) if m else None\n"
+            "```\n"
+        )
+        spec = extract_specialist_spec(raw)
+        self.assertIsNotNone(spec)
+        self.assertEqual(spec["name"], "celsius_to_fahrenheit")
+        self.assertEqual(len(spec["tests"]), 2)
+        self.assertEqual(spec["tests"][0], {"input": "0 C to F", "expected": "32"})
 
     def test_evolve_specialist_retries_and_registers(self):
         calls = []

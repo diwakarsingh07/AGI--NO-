@@ -86,6 +86,10 @@ def search_local_docs(topic: str, root: Path | str = ".", max_results: int = 3) 
         except OSError:
             continue
         low = text.lower()
+        distinct_hits = sum(1 for kw in keywords if kw in low)
+        # Skip boilerplate README.md unless topic matches strongly outside command examples
+        if path.name.lower() == "readme.md" and distinct_hits < max(2, len(keywords)):
+            continue
         score = sum(low.count(kw) for kw in keywords)
         if score <= 0:
             continue
