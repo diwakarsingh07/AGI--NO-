@@ -20,6 +20,9 @@ import json
 import unittest
 from pathlib import Path
 
+from jack01 import __version__ as jack01_version
+from jack01.brains import check_ram_headroom, select_best_brain
+from jack01.web_ui import serve_ui
 from v151 import __version__ as v151_version
 from v151.agency import system_health
 from v151.live import run_interactive
@@ -196,10 +199,28 @@ def cmd_memory(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ui(args: argparse.Namespace) -> int:
+    serve_ui(host=args.host, port=args.port, offline=args.offline)
+    return 0
+
+
+def cmd_jack01(_args: argparse.Namespace) -> int:
+    brain_name, _ = select_best_brain()
+    info = {
+        "version": jack01_version,
+        "ram_headroom": check_ram_headroom(),
+        "selected_brain": brain_name,
+        "world_memory": WorldMemory().stats(),
+        "ui_command": "python jarvis.py ui",
+    }
+    print(json.dumps(info, indent=2))
+    return 0
+
+
 def cmd_test(_args: argparse.Namespace) -> int:
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
-    for mod in ("test_v151", "test_v150", "test_v149", "test_v148", "test_v147"):
+    for mod in ("test_jack01", "test_v151", "test_v150", "test_v149", "test_v148", "test_v147"):
         suite.addTests(loader.loadTestsFromName(mod))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     return 0 if result.wasSuccessful() else 1
@@ -211,7 +232,7 @@ def cmd_info(_args: argparse.Namespace) -> int:
     reg = SpecialistRegistry()
     info = {
         "name": "JARVIS (AGI--NO-)",
-        "active_version": f"V{v151_version}",
+        "active_version": jack01_version,
         "entry_point": "jarvis.py",
         "colab_notebook": "JARVIS_Colab.ipynb",
         "weights_present": weights.is_file(),
@@ -219,7 +240,7 @@ def cmd_info(_args: argparse.Namespace) -> int:
         "registered_specialists": len(reg.entries),
         "world_memory": WorldMemory().stats(),
         "stages": list(STAGE_PROFILES.keys()),
-        "test_suites": ["test_v151", "test_v150", "test_v149", "test_v148", "test_v147"],
+        "test_suites": ["test_jack01", "test_v151", "test_v150", "test_v149", "test_v148", "test_v147"],
     }
     print(json.dumps(info, indent=2))
     return 0
@@ -311,7 +332,16 @@ def main(argv: list[str] | None = None) -> int:
     p_mem.add_argument("query", nargs="?", default="")
     p_mem.set_defaults(func=cmd_memory)
 
-    p_test = sub.add_parser("test", help="Run V151, V150, V149, V148, and V147 unit tests")
+    p_ui = sub.add_parser("ui", help="Launch Jack-01 local browser dashboard (< 30 MB RAM)")
+    p_ui.add_argument("--host", default="127.0.0.1")
+    p_ui.add_argument("--port", type=int, default=8765)
+    p_ui.add_argument("--offline", action="store_true")
+    p_ui.set_defaults(func=cmd_ui)
+
+    p_j01 = sub.add_parser("jack01", help="Show Jack-01 brain router, RAM guard & memory status")
+    p_j01.set_defaults(func=cmd_jack01)
+
+    p_test = sub.add_parser("test", help="Run Jack-01 and V147-V151 unit tests")
     p_test.set_defaults(func=cmd_test)
 
     p_info = sub.add_parser("info", help="Show active version and repo layout summary")
