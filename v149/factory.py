@@ -122,6 +122,14 @@ def run_specialist_fast(file_path: Path, query: str) -> tuple[bool, str, float]:
         return False, str(exc), (time.perf_counter() - t0) * 1000.0
 
 
+def _normalize_output(text: str) -> str:
+    """Normalize trailing .0 on integer-valued floats so '1500.0' matches '1500'."""
+    s = text.strip()
+    if s.endswith(".0") and s[:-2].lstrip("-").isdigit():
+        return s[:-2]
+    return s
+
+
 def build_and_register(
     name: str,
     domain: str,
@@ -157,7 +165,7 @@ def build_and_register(
             expected = str(case["expected"]).strip()
             ok, got, ms = run_specialist_subprocess(candidate, q, timeout_s=timeout_s)
             times.append(ms)
-            if ok and got.strip() == expected:
+            if ok and _normalize_output(got) == _normalize_output(expected):
                 passed += 1
             else:
                 failures.append({"input": q, "expected": expected, "got": got})

@@ -10,6 +10,7 @@ from typing import Any, Callable, Optional
 
 from v148.eval import eval_symbolic_baseline, wilson_ci
 from v149.brain import evolve_specialist
+from v149.factory import _normalize_output
 from v149.consolidate import consolidate, consolidate_lora, log_verified_trace
 from v149.dispatcher import dispatch
 from v149.registry import SpecialistRegistry
@@ -95,8 +96,8 @@ def _eval_phase1_evolution(generate_fn: Optional[Callable[[str, str], str]]) -> 
                     registry_path=root / "specialists.json",
                     specialists_dir=root / "specs",
                 )
-                probe_ans = disp.get("answer")
-                probe_ok = str(probe_ans).strip() == item["expected"]
+                probe_ans = _normalize_output(str(disp.get("answer") or ""))
+                probe_ok = probe_ans == _normalize_output(item["expected"])
             if ok and probe_ok:
                 passed += 1
             rows.append({

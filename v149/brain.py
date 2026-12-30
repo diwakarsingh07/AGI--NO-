@@ -233,11 +233,11 @@ def evolve_specialist(
 
     for attempt in range(1, max_attempts + 1):
         if code_only:
-            sample = tests[0]
+            examples_text = "\n".join(f"- {t['input']} => {t['expected']}" for t in tests)
             prompt = (
                 f"Task: {task}\n"
-                f"Example input: {sample['input']}\n"
-                f"Expected exact return string: {sample['expected']}\n"
+                f"Examples (input => exact return string):\n{examples_text}\n"
+                "Note: handle both integers and decimals (e.g. `\\d+(?:\\.\\d+)?`).\n"
                 "Write ONLY the ```python``` block defining `solve(query: str)`."
             )
             sys_prompt = _CODE_ONLY_SYSTEM
