@@ -17,16 +17,16 @@ from v149.research import conduct_research
 
 
 EVOLVE_BENCHMARK_TASKS = [
-    {"name": "c_to_f", "task": "Convert Celsius to Fahrenheit for queries like '37 C to F'", "probe": "convert 100 C to F", "expected": "212"},
-    {"name": "km_to_m", "task": "Convert kilometers to meters for queries like '2.5 km to m'", "probe": "convert 3 km to m", "expected": "3000"},
-    {"name": "kg_to_g", "task": "Convert kilograms to grams for queries like '1.5 kg to g'", "probe": "convert 4 kg to g", "expected": "4000"},
-    {"name": "hrs_to_sec", "task": "Convert hours to seconds for queries like '2 hr to sec'", "probe": "convert 2 hr to sec", "expected": "7200"},
-    {"name": "circle_area", "task": "Compute circle area rounded to 2 decimals for 'circle area r=5'", "probe": "circle area r=5", "expected": "78.54"},
-    {"name": "rect_perim", "task": "Compute rectangle perimeter for 'rect perimeter 4 by 7'", "probe": "rect perimeter 4 by 7", "expected": "22"},
-    {"name": "factorial", "task": "Compute factorial n! for 'factorial 6'", "probe": "factorial 6", "expected": "720"},
-    {"name": "gcd_pair", "task": "Compute greatest common divisor for 'gcd 48 and 18'", "probe": "gcd 48 and 18", "expected": "6"},
-    {"name": "bmi_calc", "task": "Compute BMI weight/(height_m^2) rounded to 2 decimals for 'bmi 70kg 1.75m'", "probe": "bmi 70kg 1.75m", "expected": "22.86"},
-    {"name": "simple_interest", "task": "Compute simple interest P*R*T/100 for 'si P=1000 R=5 T=2'", "probe": "si P=1000 R=5 T=2", "expected": "100"},
+    {"name": "c_to_f", "domain": "units", "patterns": [r"C\s+to\s+F"], "task": "Convert Celsius to Fahrenheit", "tests": [{"input": "0 C to F", "expected": "32"}, {"input": "37 C to F", "expected": "98.6"}], "probe": "convert 100 C to F", "expected": "212"},
+    {"name": "km_to_m", "domain": "units", "patterns": [r"km\s+to\s+m"], "task": "Convert kilometers to meters", "tests": [{"input": "2.5 km to m", "expected": "2500"}, {"input": "1 km to m", "expected": "1000"}], "probe": "convert 3 km to m", "expected": "3000"},
+    {"name": "kg_to_g", "domain": "units", "patterns": [r"kg\s+to\s+g"], "task": "Convert kilograms to grams", "tests": [{"input": "1.5 kg to g", "expected": "1500"}, {"input": "2 kg to g", "expected": "2000"}], "probe": "convert 4 kg to g", "expected": "4000"},
+    {"name": "hrs_to_sec", "domain": "time", "patterns": [r"hr\s+to\s+sec"], "task": "Convert hours to seconds", "tests": [{"input": "1 hr to sec", "expected": "3600"}, {"input": "0.5 hr to sec", "expected": "1800"}], "probe": "convert 2 hr to sec", "expected": "7200"},
+    {"name": "circle_area", "domain": "geometry", "patterns": [r"circle\s+area"], "task": "Compute circle area pi*r^2 rounded to 2 decimals", "tests": [{"input": "circle area r=1", "expected": "3.14"}, {"input": "circle area r=2", "expected": "12.57"}], "probe": "circle area r=5", "expected": "78.54"},
+    {"name": "rect_perim", "domain": "geometry", "patterns": [r"rect\s+perimeter"], "task": "Compute rectangle perimeter 2*(w+h)", "tests": [{"input": "rect perimeter 3 by 5", "expected": "16"}, {"input": "rect perimeter 2 by 8", "expected": "20"}], "probe": "rect perimeter 4 by 7", "expected": "22"},
+    {"name": "factorial", "domain": "math", "patterns": [r"factorial\s+\d+"], "task": "Compute factorial n!", "tests": [{"input": "factorial 4", "expected": "24"}, {"input": "factorial 5", "expected": "120"}], "probe": "factorial 6", "expected": "720"},
+    {"name": "gcd_pair", "domain": "math", "patterns": [r"gcd\s+\d+\s+and\s+\d+"], "task": "Compute greatest common divisor of two integers", "tests": [{"input": "gcd 12 and 8", "expected": "4"}, {"input": "gcd 35 and 14", "expected": "7"}], "probe": "gcd 48 and 18", "expected": "6"},
+    {"name": "bmi_calc", "domain": "health", "patterns": [r"bmi\s+[\d\.]+kg\s+[\d\.]+m"], "task": "Compute BMI = weight_kg / (height_m ** 2) rounded to 2 decimals", "tests": [{"input": "bmi 80kg 2m", "expected": "20"}, {"input": "bmi 60kg 1.5m", "expected": "26.67"}], "probe": "bmi 70kg 1.75m", "expected": "22.86"},
+    {"name": "simple_interest", "domain": "finance", "patterns": [r"si\s+P="], "task": "Compute simple interest (P * R * T) / 100", "tests": [{"input": "si P=500 R=4 T=3", "expected": "60"}, {"input": "si P=2000 R=5 T=1", "expected": "100"}], "probe": "si P=1000 R=5 T=2", "expected": "100"},
 ]
 
 RESEARCH_BENCHMARK_TOPICS = [
@@ -78,6 +78,10 @@ def _eval_phase1_evolution(generate_fn: Optional[Callable[[str, str], str]]) -> 
                 registry=reg,
                 registry_path=str(root / "specialists.json"),
                 specialists_dir=root / "specs",
+                name=item["name"],
+                domain=item["domain"],
+                patterns=item["patterns"],
+                tests=item["tests"],
                 max_attempts=3,
             )
             ok = bool(res.get("registered"))

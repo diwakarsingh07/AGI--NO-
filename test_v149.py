@@ -8,7 +8,7 @@ from v149.factory import audit_code, build_and_register
 from v149.research import plan_subqueries, conduct_research, list_notes
 from v149.consolidate import log_verified_trace, build_consolidation_dataset, consolidate
 from v149.dispatcher import dispatch
-from v149.brain import extract_json_payload, extract_specialist_spec, evolve_specialist, research_and_synthesize
+from v149.brain import extract_json_payload, extract_specialist_spec, extract_python_code, evolve_specialist, research_and_synthesize
 import jarvis
 
 
@@ -165,6 +165,29 @@ class BrainTests(unittest.TestCase):
         self.assertEqual(spec["name"], "celsius_to_fahrenheit")
         self.assertEqual(len(spec["tests"]), 2)
         self.assertEqual(spec["tests"][0], {"input": "0 C to F", "expected": "32"})
+
+    def test_extract_python_code_auto_imports(self):
+        raw = "```python\ndef solve(query: str):\n    m = re.search(r'(\\d+)', query)\n    return str(int(math.sqrt(int(m.group(1))))) if m else None\n```"
+        src = extract_python_code(raw)
+        self.assertIsNotNone(src)
+        self.assertIn("import re", src)
+        self.assertIn("import math", src)
+
+    def test_code_only_evolve_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg = SpecialistRegistry(root / "specialists.json")
+            res = evolve_specialist(
+                task="Double a number",
+                generate_fn=lambda _s, _u: "```python\ndef solve(query: str):\n    m = re.search(r'(\\d+)', query)\n    return str(int(m.group(1))*2) if m else None\n```",
+                registry=reg,
+                specialists_dir=root / "specs",
+                name="double_num",
+                domain="math",
+                patterns=[r"double\s+\d+"],
+                tests=[{"input": "double 4", "expected": "8"}],
+            )
+            self.assertTrue(res["registered"])
 
     def test_evolve_specialist_retries_and_registers(self):
         calls = []

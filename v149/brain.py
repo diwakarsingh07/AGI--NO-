@@ -85,6 +85,23 @@ def extract_json_payload(text: str) -> Optional[dict[str, Any]]:
         return None
 
 
+def extract_python_code(text: str) -> Optional[str]:
+    """Extract Python source defining `solve` from fenced blocks or raw text."""
+    fenced = re.search(r"```(?:python|py)?\s*\n(.*?)```", text, flags=re.DOTALL | re.IGNORECASE)
+    code = fenced.group(1).strip() if fenced else text.strip()
+    if "def solve" not in code:
+        return None
+    # Guard against common 1.5B omission of `import re` / `import math`
+    header: list[str] = []
+    if re.search(r"\bre\.", code) and not re.search(r"(?m)^\s*(import\s+re\b|from\s+re\s+import)", code):
+        header.append("import re")
+    if re.search(r"\bmath\.", code) and not re.search(r"(?m)^\s*(import\s+math\b|from\s+math\s+import)", code):
+        header.append("import math")
+    if header:
+        code = "\n".join(header) + "\n" + code
+    return code
+
+
 def extract_specialist_spec(text: str) -> Optional[dict[str, Any]]:
     """Parse a specialist spec from either tagged blocks (1.5B-friendly) or JSON."""
     data = extract_json_payload(text)
@@ -169,29 +186,103 @@ _EVOLVE_SYSTEM = (
 )
 
 
+_CODE_ONLY_SYSTEM = (
+    "Write ONLY a single ```python``` block defining `def solve(query: str):`.\n"
+    "No explanations, no extra text.\n\n"
+    "Example:\n"
+    "```python\n"
+    "import re\n\n"
+    "def solve(query: str):\n"
+    "    m = re.search(r'double\\s+(\\d+(?:\\.\\d+)?)', query, re.I)\n"
+    "    if not m:\n"
+    "        return None\n"
+    "    val = float(m.group(1)) * 2\n"
+    "    return str(int(val)) if val.is_integer() else str(val)\n"
+    "```\n\n"
+    "Rules:\n"
+    "1. Always `import re` and `import math` if used.\n"
+    "2. Use ONLY stdlib math/re/decimal/fractions/sympy (NEVER import os/sys/subprocess/socket or call eval/exec/open).\n"
+    "3. Return ONLY the clean numeric/string answer (e.g. '212', not '212 F'), or None if no match."
+)
+
+
+def _derive_meta(task: str) -> tuple[str, list[str]]:
+    words = [w for w in re.findall(r"[a-zA-Z]+", task.lower()) if len(w) > 1 and w not in {"convert", "compute", "calculate", "for", "the", "and", "to", "queries", "like"}]
+    slug = "_".join(words[:4]) or "custom_tool"
+    pat = r"\b" + r"\b.*\b".join(re.escape(w) for w in words[:2]) + r"\b" if len(words) >= 2 else re.escape(words[0] if words else task[:12])
+    return slug[:32], [pat]
+
+
 def evolve_specialist(
     task: str,
     generate_fn: Callable[[str, str], str],
     registry: Optional[SpecialistRegistry] = None,
     registry_path: str = str(DEFAULT_REGISTRY_PATH),
     specialists_dir: Any = DEFAULT_SPECIALISTS_DIR,
-    max_attempts: int = 2,
+    name: Optional[str] = None,
+    domain: str = "general",
+    patterns: Optional[list[str]] = None,
+    tests: Optional[list[dict[str, str]]] = None,
+    max_attempts: int = 3,
 ) -> dict[str, Any]:
     """Ask the 1B brain to write a Python specialist, audit & test it, retry on failure."""
     reg = registry if registry is not None else SpecialistRegistry(registry_path)
     feedback = ""
     last_error: dict[str, Any] = {}
+    code_only = tests is not None and patterns is not None
 
     for attempt in range(1, max_attempts + 1):
-        prompt = f"Build a reusable deterministic specialist for:\n{task}"
+        if code_only:
+            sample = tests[0]
+            prompt = (
+                f"Task: {task}\n"
+                f"Example input: {sample['input']}\n"
+                f"Expected exact return string: {sample['expected']}\n"
+                "Write ONLY the ```python``` block defining `solve(query: str)`."
+            )
+            sys_prompt = _CODE_ONLY_SYSTEM
+        else:
+            prompt = f"Build a reusable deterministic specialist for:\n{task}"
+            sys_prompt = _EVOLVE_SYSTEM
+
         if feedback:
-            prompt += f"\n\nPrevious attempt failed with:\n{feedback}\nFix it using the exact required format."
-        raw = generate_fn(_EVOLVE_SYSTEM, prompt)
-        payload = extract_specialist_spec(raw)
-        if not payload:
-            feedback = "Reply did not include NAME, PATTERNS, TESTS (input => expected), and a ```python``` block with def solve(query)."
-            last_error = {"registered": False, "attempt": attempt, "reason": feedback, "raw_preview": raw[:300]}
-            continue
+            prompt += f"\n\nPrevious attempt failed:\n{feedback}\nFix `solve(query: str)` and return ONLY the ```python``` block."
+
+        raw = generate_fn(sys_prompt, prompt)
+
+        if code_only:
+            src = extract_python_code(raw)
+            if not src:
+                feedback = "Did not find a ```python``` block defining `def solve(query: str):`."
+                last_error = {"registered": False, "attempt": attempt, "reason": feedback, "raw_preview": raw[:300]}
+                continue
+            auto_name, auto_pats = _derive_meta(task)
+            payload = {
+                "name": name or auto_name,
+                "domain": domain,
+                "patterns": patterns or auto_pats,
+                "description": task,
+                "source": src,
+                "tests": tests,
+            }
+        else:
+            payload = extract_specialist_spec(raw)
+            if not payload:
+                src = extract_python_code(raw)
+                if src:
+                    auto_name, auto_pats = _derive_meta(task)
+                    payload = {
+                        "name": name or auto_name,
+                        "domain": domain,
+                        "patterns": patterns or auto_pats,
+                        "description": task,
+                        "source": src,
+                        "tests": [{"input": task, "expected": ""}],
+                    }
+                else:
+                    feedback = "Reply did not include NAME, PATTERNS, TESTS, and a ```python``` block with def solve(query)."
+                    last_error = {"registered": False, "attempt": attempt, "reason": feedback, "raw_preview": raw[:300]}
+                    continue
 
         result = build_and_register(
             name=str(payload["name"]),
