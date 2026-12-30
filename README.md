@@ -1,30 +1,26 @@
-# JARVIS V150 (`AGI--NO-`)
+# JARVIS V151 (`AGI--NO-`)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_Colab.ipynb)
 
-A lean, neuro-symbolic **JARVIS** architecture built for **speed, verification, and self-expanding domains** — see [ROADMAP.md](ROADMAP.md) for the 5-phase plan and hard pass metrics.
+A lean, **4-Pillar Neuro-Symbolic JARVIS** built for **low-spec laptops + 1.5B Colab GPUs**.
 
-## Run All 5 Phases on Colab & Download JSON Report (1 Click)
-https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_Colab.ipynb
+## The 4 Pillars
+1. **Persistent World Memory (`v151/memory.py`)** — SQLite + subword semantic & graph memory (`< 10 MB RAM`), feeds verified traces to sleep consolidation.
+2. **Universal Code-Act Sandbox (`v151/codeact.py`)** — AST-audited Python subprocess that writes, runs, reads `stderr`, and self-repairs code for any unseen problem.
+3. **Active Laptop & Web Agency (`v151/agency.py`, `v149/research.py`)** — zero-bloat OS health (CPU/RAM/disk), safe file inspection, Wikipedia + arXiv research.
+4. **Sleep Self-Improvement (`v149/consolidate.py`)** — Colab T4 LoRA consolidation (`NLL 4.48 -> 3.87`) gated against regressions.
 
-## Single Entry Point (`jarvis.py`)
+## Quick Start (Low-Spec Laptop)
 ```bash
-python jarvis.py info
-python jarvis.py test
-python jarvis.py eval
-python jarvis.py report --out jarvis_v150_report.json --offline
-python jarvis.py report --live-brain --lora --out jarvis_v150_report.json   # Colab GPU
+python jarvis.py live                  # Interactive shell (< 50 MB RAM offline)
+python jarvis.py health                # Laptop OS / CPU / RAM / Disk
+python jarvis.py memory                # WorldMemory stats (or pass a query)
 python jarvis.py ask "Solve 4*x - 7 = 25 for x"
-python jarvis.py research "quantum error correction" --max-sources 3
-python jarvis.py evolve "Convert Celsius to Fahrenheit"
+python jarvis.py test                  # Run all V147-V151 unit tests
 ```
 
-## Active Layout
-- `jarvis.py` — single CLI entry point
-- `JARVIS_Colab.ipynb` — 1-click Colab runner that exports & downloads `jarvis_v150_report.json`
-- `ROADMAP.md` — 5-phase engineering spec & hard pass metrics
-- `v150/` — unified 5-phase benchmark & JSON report exporter
-- `v149/` — specialist registry, AST-audited factory, open-domain research, sleep + LoRA consolidation, 1.5B brain adapter, autonomous dispatcher
-- `v148/` — safe AST + SymPy solver, 3-path router, Wilson CI 50-item eval, curriculum trainer
-- `v147/`, `v146/`, `neural/`, `v102/` — neural decoder & tokenizer dependencies
-- `test_v150.py`, `test_v149.py`, `test_v148.py`, `test_v147.py` — active unit test suites
+## Run All Colab Benchmarks & Download JSON Report
+https://colab.research.google.com/github/diwakarsingh07/AGI--NO-/blob/main/JARVIS_Colab.ipynb
+```bash
+python jarvis.py report --live-brain --lora --out jarvis_v150_report.json
+```

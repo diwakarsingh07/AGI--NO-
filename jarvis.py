@@ -20,6 +20,10 @@ import json
 import unittest
 from pathlib import Path
 
+from v151 import __version__ as v151_version
+from v151.agency import system_health
+from v151.live import run_interactive
+from v151.memory import WorldMemory
 from v150 import __version__
 from v150.benchmark import run_full_report
 from v149.dispatcher import dispatch
@@ -174,10 +178,28 @@ def cmd_train(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_live(args: argparse.Namespace) -> int:
+    return run_interactive(live_brain=args.live_brain, model_id=args.model, offline=args.offline)
+
+
+def cmd_health(_args: argparse.Namespace) -> int:
+    print(json.dumps(system_health("."), indent=2))
+    return 0
+
+
+def cmd_memory(args: argparse.Namespace) -> int:
+    mem = WorldMemory()
+    if args.query:
+        print(json.dumps(mem.recall(args.query), indent=2, ensure_ascii=False))
+    else:
+        print(json.dumps(mem.stats(), indent=2))
+    return 0
+
+
 def cmd_test(_args: argparse.Namespace) -> int:
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
-    for mod in ("test_v150", "test_v149", "test_v148", "test_v147"):
+    for mod in ("test_v151", "test_v150", "test_v149", "test_v148", "test_v147"):
         suite.addTests(loader.loadTestsFromName(mod))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     return 0 if result.wasSuccessful() else 1
@@ -189,14 +211,15 @@ def cmd_info(_args: argparse.Namespace) -> int:
     reg = SpecialistRegistry()
     info = {
         "name": "JARVIS (AGI--NO-)",
-        "active_version": f"V{__version__}",
+        "active_version": f"V{v151_version}",
         "entry_point": "jarvis.py",
         "colab_notebook": "JARVIS_Colab.ipynb",
         "weights_present": weights.is_file(),
         "weights_path": "weights/model.pt (untracked via .gitignore)",
         "registered_specialists": len(reg.entries),
+        "world_memory": WorldMemory().stats(),
         "stages": list(STAGE_PROFILES.keys()),
-        "test_suites": ["test_v150", "test_v149", "test_v148", "test_v147"],
+        "test_suites": ["test_v151", "test_v150", "test_v149", "test_v148", "test_v147"],
     }
     print(json.dumps(info, indent=2))
     return 0
@@ -275,7 +298,20 @@ def main(argv: list[str] | None = None) -> int:
     p_train.add_argument("--seed", type=int, default=148)
     p_train.set_defaults(func=cmd_train)
 
-    p_test = sub.add_parser("test", help="Run V150, V149, V148, and V147 unit tests")
+    p_live = sub.add_parser("live", help="Interactive low-spec laptop JARVIS shell (Memory + Code-Act + Agency)")
+    p_live.add_argument("--live-brain", action="store_true")
+    p_live.add_argument("--offline", action="store_true")
+    p_live.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    p_live.set_defaults(func=cmd_live)
+
+    p_health = sub.add_parser("health", help="Check laptop OS, CPU, RAM, and disk status")
+    p_health.set_defaults(func=cmd_health)
+
+    p_mem = sub.add_parser("memory", help="Inspect or query persistent WorldMemory")
+    p_mem.add_argument("query", nargs="?", default="")
+    p_mem.set_defaults(func=cmd_memory)
+
+    p_test = sub.add_parser("test", help="Run V151, V150, V149, V148, and V147 unit tests")
     p_test.set_defaults(func=cmd_test)
 
     p_info = sub.add_parser("info", help="Show active version and repo layout summary")
