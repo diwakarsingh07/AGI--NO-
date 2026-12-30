@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -11,6 +12,16 @@ from v149.consolidate import consolidate, consolidate_lora
 from .memory import WorldMemory, DEFAULT_DB_PATH
 from .codeact import solve_codeact
 from .agency import system_health, list_files, read_text_file
+
+
+_CODEACT_INTENT = re.compile(
+    r"(?i)(^code\s+|\b(compute|calculate|factorial|fibonacci|prime|sort|sum|average|median|"
+    r"convert|count|generate|simulate|python|script|algorithm|probability|matrix|gcd|lcm)\b)"
+)
+_CHAT_SYSTEM = (
+    "You are JARVIS, a concise, honest, helpful AI assistant. "
+    "Use any recalled memory facts/episodes provided, and never invent fake facts or numbers."
+)
 
 
 class LiveAgent:
@@ -88,9 +99,10 @@ class LiveAgent:
             self.memory.remember_episode(text, ans, "symbolic_math", verified=True)
             return {"route": "symbolic_math", "answer": math_res.answer, "text": ans, "recalled": recalled}
 
-        # Pillar 2 Universal Code-Act loop (if a 1B brain is connected)
-        if self.generate_fn is not None:
-            ca = solve_codeact(text, self.generate_fn, max_attempts=3)
+        # Pillar 2 Universal Code-Act loop ONLY for computational/coding tasks
+        if self.generate_fn is not None and _CODEACT_INTENT.search(text):
+            problem = text[5:].strip() if low.startswith("code ") else text
+            ca = solve_codeact(problem, self.generate_fn, max_attempts=3)
             if ca.ok:
                 self.memory.remember_episode(text, ca.answer, "codeact", code=ca.code, verified=True)
                 return {
@@ -102,6 +114,22 @@ class LiveAgent:
                     "recalled": recalled,
                 }
             self.memory.remember_episode(text, "", "codeact_failed", code=ca.code, verified=False, error=ca.error)
+
+        # Conversational / general reasoning path with WorldMemory context
+        if self.generate_fn is not None:
+            ctx_lines = []
+            for f in recalled.get("facts", []):
+                ctx_lines.append(f"Fact: {f['subject']} {f['relation']} {f['object']}")
+            for ep in recalled.get("episodes", []):
+                ctx_lines.append(f"Past: Q='{ep['query']}' -> A='{ep['answer']}'")
+            ctx = ("\nRecalled memory:\n" + "\n".join(ctx_lines) + "\n\n") if ctx_lines else ""
+            reply = self.generate_fn(_CHAT_SYSTEM, f"{ctx}User: {text}")
+            self.memory.remember_episode(text, reply, "chat", verified=False)
+            return {
+                "route": "chat",
+                "text": reply,
+                "recalled": recalled,
+            }
 
         # Offline graceful fallback: return recalled memory + prompt guidance
         if recalled["episodes"] or recalled["facts"]:

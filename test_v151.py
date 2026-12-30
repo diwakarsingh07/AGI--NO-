@@ -69,11 +69,15 @@ class AgencyAndLiveTests(unittest.TestCase):
     def test_live_agent_end_to_end(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "mem.db"
-            agent = LiveAgent(
-                db_path=db,
-                generate_fn=lambda _s, _u: "```python\nprint(sum(range(1, 11)))\n```",
-                offline=True,
-            )
+
+            def fake_brain(sys_p: str, usr_p: str) -> str:
+                if "Code-Act" in sys_p:
+                    return "```python\nprint(sum(range(1, 11)))\n```"
+                return "Hello! I am JARVIS."
+
+            agent = LiveAgent(db_path=db, generate_fn=fake_brain, offline=True)
+            self.assertEqual(agent.handle("hello")["route"], "chat")
+            self.assertEqual(agent.handle("i am your creator")["route"], "chat")
             self.assertEqual(agent.handle("health")["route"], "agency:health")
             self.assertEqual(agent.handle("remember Earth | orbits | Sun")["route"], "memory:fact")
             self.assertEqual(agent.handle("Solve 3*x + 2 = 14 for x")["answer"], "4")
