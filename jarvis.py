@@ -128,6 +128,19 @@ def cmd_train(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_evolve(args: argparse.Namespace) -> int:
+    from v149.brain import HFLocalBrain, evolve_specialist
+
+    brain = HFLocalBrain(model_id=args.model)
+    result = evolve_specialist(
+        task=args.task,
+        generate_fn=lambda sys_p, usr_p: brain.generate(sys_p, usr_p),
+        max_attempts=args.attempts,
+    )
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0 if result.get("registered") else 1
+
+
 def cmd_test(_args: argparse.Namespace) -> int:
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()
@@ -181,6 +194,12 @@ def main(argv: list[str] | None = None) -> int:
 
     p_spec = sub.add_parser("specialists", help="List registered verified specialists")
     p_spec.set_defaults(func=cmd_specialists)
+
+    p_evo = sub.add_parser("evolve", help="Use 1B/1.5B Colab brain to draft, audit, test & register a new specialist")
+    p_evo.add_argument("task")
+    p_evo.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    p_evo.add_argument("--attempts", type=int, default=2)
+    p_evo.set_defaults(func=cmd_evolve)
 
     p_con = sub.add_parser("consolidate", help="Sleep loop: pack verified traces & run gated neuron update")
     p_con.add_argument("--weights", default="weights/model.pt")

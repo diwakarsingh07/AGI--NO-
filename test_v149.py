@@ -8,6 +8,7 @@ from v149.factory import audit_code, build_and_register
 from v149.research import plan_subqueries, conduct_research, list_notes
 from v149.consolidate import log_verified_trace, build_consolidation_dataset, consolidate
 from v149.dispatcher import dispatch
+from v149.brain import extract_json_payload, evolve_specialist, research_and_synthesize
 import jarvis
 
 
@@ -133,6 +134,51 @@ class ConsolidationTests(unittest.TestCase):
             )
             self.assertEqual(out["status"], "queued")
             self.assertFalse(out["weights_updated"])
+
+
+class BrainTests(unittest.TestCase):
+    def test_extract_json_fenced(self):
+        raw = 'Here you go:\n```json\n{"name": "demo", "ok": true}\n```'
+        data = extract_json_payload(raw)
+        self.assertEqual(data["name"], "demo")
+        self.assertIsNone(extract_json_payload("no json here"))
+
+    def test_evolve_specialist_retries_and_registers(self):
+        calls = []
+        bad_reply = "not json"
+        good_reply = (
+            '```json\n'
+            '{"name": "km_to_m_auto", "domain": "units", "patterns": ["km\\\\s+to\\\\s+m"], '
+            '"description": "Convert km to m", '
+            '"source": "import re\\ndef solve(query: str):\\n'
+            '    m = re.search(r\\\"(\\\\d+)\\\\s*km\\\\s+to\\\\s+m\\\", query, re.I)\\n'
+            '    return str(int(m.group(1))*1000) if m else None\\n", '
+            '"tests": [{"input": "2 km to m", "expected": "2000"}, {"input": "5 km to m", "expected": "5000"}]}\n'
+            '```'
+        )
+
+        def fake_gen(_sys: str, _usr: str) -> str:
+            calls.append(1)
+            return bad_reply if len(calls) == 1 else good_reply
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reg = SpecialistRegistry(root / "specialists.json")
+            res = evolve_specialist("convert km to m", fake_gen, registry=reg, max_attempts=2)
+            self.assertTrue(res["registered"])
+            self.assertEqual(res["attempt"], 2)
+
+    def test_research_and_synthesize(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "note.md").write_text("Gravity attracts masses together in spacetime.", encoding="utf-8")
+            out = research_and_synthesize(
+                "gravity spacetime",
+                generate_fn=lambda _s, _u: "- Gravity attracts masses (local note).",
+                offline=True,
+                notes_path=str(root / "notes.json"),
+            )
+            self.assertIn("synthesis", out)
 
 
 class CliV149Tests(unittest.TestCase):
