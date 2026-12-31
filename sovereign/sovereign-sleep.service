@@ -1,0 +1,13 @@
+[Unit]
+Description=Sovereign Modular AGI Sleep Consolidation Daemon
+After=local-fs.target
+
+[Service]
+Type=oneshot
+Nice=15
+IOSchedulingClass=idle
+WorkingDirectory=/opt/sovereign-agi
+ExecStart=/usr/bin/python3 -m sovereign.run_all --sleep-only
+
+[Install]
+WantedBy=multi-user.target

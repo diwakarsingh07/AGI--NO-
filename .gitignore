@@ -8,3 +8,5 @@ __pycache__/
 /runs/
 /cache/
 jarvis_v150_report.json
+sovereign/bin/
+sovereign/artifacts/
