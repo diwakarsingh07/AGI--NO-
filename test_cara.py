@@ -18,7 +18,7 @@ from sovereign.cara_upgrades import (
     fixed_point_halt,
 )
 from sovereign.format_io import write_module_bin
-from sovereign.micro_swarm import MicroSwarm10K
+from sovereign.micro_swarm import MicroSwarm10K, train_all_10k_models
 from sovereign.plasticity import SkillLibrary
 
 
@@ -99,6 +99,18 @@ class CaraAndSwarmTests(unittest.TestCase):
         self.assertEqual(res["total_params"], 2_000_000)
         self.assertEqual(res["weight_bytes_int8"], 2_000_000)
         self.assertEqual(len(res["active_units"]), 5)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            trained, rep = train_all_10k_models(
+                num_units=200,
+                chunk_size=200,
+                steps=60,
+                out_path=Path(tmp) / "swarm.npz",
+            )
+            self.assertGreater(rep["mse_reduction_pct"], 50.0)
+            reloaded = MicroSwarm10K.load(rep["saved_file"])
+            self.assertEqual(reloaded.num_units, 200)
+            self.assertTrue(np.allclose(trained.predict_unit(0, np.ones(16)), reloaded.predict_unit(0, np.ones(16))))
 
 
 if __name__ == "__main__":
