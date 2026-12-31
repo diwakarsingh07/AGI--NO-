@@ -301,13 +301,45 @@ static int cmd_run(
 
     double t_inf = sovereign_now_ms();
     int hops_done = 0;
-    for (int hop = 0; hop < max_hops; ++hop) {
-        int chosen = (hop % 2 == 0 || count == 1) ? top1 : top2;
+    const char* halt_reason = "max_hops";
+    float final_delta = 0.0f;
+    float* prev_bus = (float*)calloc(SOV_BUS_DIM, sizeof(float));
+
+    /* CARA Upgrade 1: Shannon entropy over router softmax -> sys1_fast vs sys2_slow */
+    float max_sc = scores[0];
+    for (int i = 1; i < count; ++i) if (scores[i] > max_sc) max_sc = scores[i];
+    double sum_e = 0.0;
+    for (int i = 0; i < count; ++i) sum_e += exp((double)(scores[i] - max_sc) * 4.0);
+    double ent = 0.0;
+    for (int i = 0; i < count; ++i) {
+        double p = exp((double)(scores[i] - max_sc) * 4.0) / sum_e;
+        if (p > 1e-12) ent -= p * log(p);
+    }
+    double norm_ent = (count > 1) ? (ent / log((double)count)) : 0.0;
+    const char* mode = (norm_ent > 0.55) ? "sys2_slow" : "sys1_fast";
+    int eff_hops = (norm_ent > 0.55 || max_hops < 2) ? max_hops : (max_hops < 3 ? max_hops : 3);
+
+    for (int hop = 0; hop < eff_hops; ++hop) {
+        memcpy(prev_bus, pkt.bus, sizeof(float) * SOV_BUS_DIM);
+        int chosen = (hop % 2 == 0 || count == 1 || norm_ent <= 0.55) ? top1 : top2;
         pkt.hop = (uint32_t)hop;
         float conf = run_module_step(&loaded[chosen], &pkt, h_buf, xnorm, delta);
+        double dsq = 0.0;
+        for (uint32_t k = 0; k < SOV_BUS_DIM; ++k) {
+            double df = (double)pkt.bus[k] - (double)prev_bus[k];
+            dsq += df * df;
+        }
+        final_delta = (float)sqrt(dsq);
         hops_done = hop + 1;
         if (conf >= tau) {
             pkt.flags |= SOV_FLAG_HALTED;
+            halt_reason = "confidence";
+            break;
+        }
+        /* CARA Upgrade 2: Banach fixed-point convergence check */
+        if (hop > 0 && final_delta < 1e-3f) {
+            pkt.flags |= SOV_FLAG_HALTED;
+            halt_reason = "fixed_point";
             break;
         }
     }
@@ -320,17 +352,19 @@ static int cmd_run(
 
     printf(
         "{\"top1\":\"%s\",\"top1_score\":%.4f,\"top2\":\"%s\",\"top2_score\":%.4f,"
+        "\"mode\":\"%s\",\"norm_entropy\":%.4f,\"halt_reason\":\"%s\",\"final_delta\":%.6f,"
         "\"hops\":%d,\"halted\":%s,\"confidence\":%.4f,\"final_norm\":%.4f,"
         "\"lora_used\":%s,\"route_ms\":%.4f,\"infer_ms\":%.4f}\n",
         loaded[top1].hdr->name, scores[top1],
         loaded[top2].hdr->name, scores[top2],
+        mode, norm_ent, halt_reason, final_delta,
         hops_done, (pkt.flags & SOV_FLAG_HALTED) ? "true" : "false",
         pkt.confidence, l2_norm(pkt.bus, SOV_BUS_DIM),
         (pkt.flags & SOV_FLAG_LORA) ? "true" : "false",
         route_ms, infer_ms
     );
 
-    free(h_buf); free(xnorm); free(delta);
+    free(prev_bus); free(h_buf); free(xnorm); free(delta);
     for (int i = 0; i < count; ++i) sovereign_unload_module(&loaded[i]);
     if (has_router) sovereign_unload_router(&router);
     return (wrc == 0) ? 0 : 1;

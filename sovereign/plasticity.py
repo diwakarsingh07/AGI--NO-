@@ -31,11 +31,15 @@ class SkillLibrary:
                     query TEXT NOT NULL,
                     solution TEXT NOT NULL,
                     verifier TEXT NOT NULL,
+                    surprise REAL NOT NULL DEFAULT 1.0,
                     consolidated INTEGER NOT NULL DEFAULT 0,
                     created_at TEXT NOT NULL
                 );
                 """
             )
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(skills)").fetchall()}
+            if "surprise" not in cols:
+                conn.execute("ALTER TABLE skills ADD COLUMN surprise REAL NOT NULL DEFAULT 1.0")
 
     @contextmanager
     def _tx(self) -> Iterator[sqlite3.Connection]:
@@ -47,12 +51,12 @@ class SkillLibrary:
         finally:
             conn.close()
 
-    def cache_verified(self, domain: str, query: str, solution: str, verifier: str) -> int:
+    def cache_verified(self, domain: str, query: str, solution: str, verifier: str, surprise: float = 1.0) -> int:
         ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         with self._tx() as conn:
             cur = conn.execute(
-                "INSERT INTO skills (domain, query, solution, verifier, created_at) VALUES (?, ?, ?, ?, ?)",
-                (domain, query.strip(), solution.strip(), verifier, ts),
+                "INSERT INTO skills (domain, query, solution, verifier, surprise, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (domain, query.strip(), solution.strip(), verifier, max(1e-3, float(surprise)), ts),
             )
             return int(cur.lastrowid)
 
@@ -60,11 +64,11 @@ class SkillLibrary:
         with self._tx() as conn:
             if domain:
                 rows = conn.execute(
-                    "SELECT * FROM skills WHERE consolidated = 0 AND domain = ? ORDER BY id ASC",
+                    "SELECT * FROM skills WHERE consolidated = 0 AND domain = ? ORDER BY surprise DESC, id ASC",
                     (domain,),
                 ).fetchall()
             else:
-                rows = conn.execute("SELECT * FROM skills WHERE consolidated = 0 ORDER BY id ASC").fetchall()
+                rows = conn.execute("SELECT * FROM skills WHERE consolidated = 0 ORDER BY surprise DESC, id ASC").fetchall()
         return [dict(r) for r in rows]
 
     def mark_consolidated(self, ids: list[int]) -> None:
@@ -184,15 +188,19 @@ def sleep_consolidate_module(
     bus_io: FrozenBusIO,
     max_regression: float = 0.01,
     steps: int = 80,
+    ewc_lambda: float = 0.5,
 ) -> dict[str, Any]:
-    """Sleep daemon: distill new verified traces into a staged candidate .bin behind regression gate."""
+    """Sleep daemon: distill new verified traces with Online EWC + regression gate."""
     import torch
     import torch.nn.functional as F
+    from .cara_upgrades import compute_diagonal_fisher, ewc_penalty
 
     src = Path(mod_path)
     before_eval = evaluate_module_on_disk(src, base_eval_ds, bus_io)
     hdr, t = _read_mod_tensors(src)
 
+    Xb = torch.from_numpy(bus_io.encode_batch([r["input"] for r in base_eval_ds]))
+    Yb = torch.from_numpy(bus_io.encode_batch([r["output"] for r in base_eval_ds]))
     combined = list(base_eval_ds) + list(new_verified_ds)
     X = torch.from_numpy(bus_io.encode_batch([r["input"] for r in combined]))
     Y = torch.from_numpy(bus_io.encode_batch([r["output"] for r in combined]))
@@ -201,8 +209,20 @@ def sleep_consolidate_module(
     b1 = torch.nn.Parameter(torch.from_numpy(t["b1"].copy()))
     w2 = torch.nn.Parameter(torch.from_numpy(t["w2"].copy()))
     b2 = torch.nn.Parameter(torch.from_numpy(t["b2"].copy()))
-    opt = torch.optim.AdamW([w1, b1, w2, b2], lr=1e-3, weight_decay=0.01)
+    params = [w1, b1, w2, b2]
+    anchors = [p.detach().clone() for p in params]
     rscale = float(hdr["residual_scale"])
+
+    def _base_loss() -> torch.Tensor:
+        xn = Xb * torch.rsqrt((Xb * Xb).mean(dim=-1, keepdim=True) + 1e-6)
+        h = F.silu(xn @ w1.T + b1)
+        pred = Xb + rscale * (h @ w2.T + b2)
+        nm = pred.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+        pred = pred * (nm.clamp(min=0.5, max=2.0) / nm)
+        return (1.0 - F.cosine_similarity(pred, Yb, dim=-1)).mean()
+
+    fisher = compute_diagonal_fisher(params, _base_loss, samples=1)
+    opt = torch.optim.AdamW(params, lr=1e-3, weight_decay=0.01)
 
     for _ in range(steps):
         opt.zero_grad(set_to_none=True)
@@ -211,7 +231,7 @@ def sleep_consolidate_module(
         pred = X + rscale * (h @ w2.T + b2)
         nm = pred.norm(dim=-1, keepdim=True).clamp(min=1e-6)
         pred = pred * (nm.clamp(min=0.5, max=2.0) / nm)
-        loss = (1.0 - F.cosine_similarity(pred, Y, dim=-1)).mean()
+        loss = (1.0 - F.cosine_similarity(pred, Y, dim=-1)).mean() + ewc_lambda * ewc_penalty(params, anchors, fisher)
         loss.backward()
         opt.step()
 
