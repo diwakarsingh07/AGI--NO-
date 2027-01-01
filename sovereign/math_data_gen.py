@@ -189,9 +189,15 @@ def _gen_discrete(rng: random.Random, ood: bool) -> dict[str, Any]:
     kind = rng.choice(["gcd", "lcm", "binomial", "factorial", "mod_pow"])
 
     if kind == "gcd":
-        g = rng.randint(2, 12) if not ood else rng.randint(7, 19)
-        a = g * rng.randint(2, 15)
-        b = g * rng.randint(2, 15)
+        if rng.random() < 0.35:
+            # 3-4 digit gcd coverage so pairs like gcd(1071, 462) don't drop digits
+            g = rng.randint(3, 45) if not ood else rng.randint(17, 63)
+            a = g * rng.randint(10, 55)
+            b = g * rng.randint(10, 55)
+        else:
+            g = rng.randint(2, 16) if not ood else rng.randint(7, 25)
+            a = g * rng.randint(2, 20)
+            b = g * rng.randint(2, 20)
         ans = math.gcd(a, b)
         return {
             "domain": "discrete", "task": "gcd",
