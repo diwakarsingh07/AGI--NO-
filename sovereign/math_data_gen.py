@@ -394,6 +394,7 @@ def scan_local_math_book(book_path: str = r"D:\AGI_V1\raw_data\class_10_math_std
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--train", type=int, default=2000)
+    ap.add_argument("--test-id", type=int, default=200)
     ap.add_argument("--test-ood", type=int, default=200)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default="sovereign/artifacts/symbolic_v2_data")
@@ -404,18 +405,29 @@ def main() -> None:
     strict = not args.no_strict_verify
     train_recs, train_stats = generate_split(args.train, seed=args.seed, ood=False, strict_verify=strict)
     train_prompts = {r["prompt"] for r in train_recs}
-    test_recs, test_stats = generate_split(
-        args.test_ood, seed=args.seed + 9957, ood=True,
+
+    id_recs, id_stats = generate_split(
+        args.test_id, seed=args.seed + 4099, ood=False,
         exclude_prompts=train_prompts, strict_verify=strict,
     )
-    overlap = len(train_prompts & {r["prompt"] for r in test_recs})
+    id_prompts = {r["prompt"] for r in id_recs}
+
+    ood_recs, ood_stats = generate_split(
+        args.test_ood, seed=args.seed + 9957, ood=True,
+        exclude_prompts=train_prompts | id_prompts, strict_verify=strict,
+    )
+    ood_prompts = {r["prompt"] for r in ood_recs}
 
     write_jsonl(train_recs, out / "train.jsonl")
-    write_jsonl(test_recs, out / "test_ood.jsonl")
+    write_jsonl(id_recs, out / "test_id.jsonl")
+    write_jsonl(ood_recs, out / "test_ood.jsonl")
     report = {
         "train": train_stats,
-        "test_ood": test_stats,
-        "prompt_overlap": overlap,
+        "test_id_unseen": id_stats,
+        "test_ood": ood_stats,
+        "overlap_train_id": len(train_prompts & id_prompts),
+        "overlap_train_ood": len(train_prompts & ood_prompts),
+        "overlap_id_ood": len(id_prompts & ood_prompts),
         "local_book": scan_local_math_book(),
     }
     (out / "data_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

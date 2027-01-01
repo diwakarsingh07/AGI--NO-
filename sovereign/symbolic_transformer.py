@@ -522,6 +522,8 @@ def main() -> None:
         tok = UniversalSymbolicTokenizer()
         tok_meta = tok.save(out / "tokenizer.json")
         train_recs = _load_jsonl(Path(args.data_dir) / "train.jsonl")
+        test_id_path = Path(args.data_dir) / "test_id.jsonl"
+        test_id_recs = _load_jsonl(test_id_path) if test_id_path.is_file() else []
         test_recs = _load_jsonl(Path(args.data_dir) / "test_ood.jsonl")
 
         model, train_info = train_symbolic_transformer(
@@ -532,12 +534,17 @@ def main() -> None:
         )
         bin_meta = save_int8_module(model, tok, out / "mod_001_math_v2.bin", domain="math")
         reloaded, _ = load_int8_module(out / "mod_001_math_v2.bin", tok, device=train_info["device"])
+        eval_id_report = (
+            evaluate_unseen(reloaded, tok, test_id_recs, max_eval=args.max_eval)
+            if test_id_recs else None
+        )
         eval_report = evaluate_unseen(reloaded, tok, test_recs, max_eval=args.max_eval)
 
         report = {
             "tokenizer": tok_meta,
             "train": train_info,
             "int8_module": bin_meta,
+            "unseen_id_eval": eval_id_report,
             "unseen_ood_eval": eval_report,
         }
         (out / "eval_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

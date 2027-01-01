@@ -35,10 +35,16 @@ class SymbolicV2Tests(unittest.TestCase):
         self.assertEqual(len(tr), 40)
         self.assertEqual(tr_s["rejected_by_verifier"], 0)
         tr_prompts = {r["prompt"] for r in tr}
-        te, te_s = generate_split(20, seed=777, ood=True, exclude_prompts=tr_prompts, strict_verify=True)
+        tid, tid_s = generate_split(20, seed=444, ood=False, exclude_prompts=tr_prompts, strict_verify=True)
+        self.assertEqual(len(tid), 20)
+        self.assertEqual(tid_s["rejected_by_verifier"], 0)
+        tid_prompts = {r["prompt"] for r in tid}
+        te, te_s = generate_split(20, seed=777, ood=True, exclude_prompts=tr_prompts | tid_prompts, strict_verify=True)
         self.assertEqual(len(te), 20)
         self.assertEqual(te_s["rejected_by_verifier"], 0)
+        self.assertEqual(len(tr_prompts & tid_prompts), 0)
         self.assertEqual(len(tr_prompts & {r["prompt"] for r in te}), 0)
+        self.assertEqual(len(tid_prompts & {r["prompt"] for r in te}), 0)
 
     def test_transformer_presets_sizes(self) -> None:
         tok = UniversalSymbolicTokenizer()
