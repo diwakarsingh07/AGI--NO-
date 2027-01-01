@@ -105,19 +105,35 @@ class CausalSelfAttention(nn.Module):
         self.wo = nn.Linear(cfg.d_model, cfg.d_model, bias=False)
         self.dropout = cfg.dropout
 
-    def forward(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self,
+        x: torch.Tensor,
+        cos: torch.Tensor,
+        sin: torch.Tensor,
+        past_kv: tuple[torch.Tensor, torch.Tensor] | None = None,
+        pos_offset: int = 0,
+    ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
         b, t, d = x.shape
         q = self.wq(x).view(b, t, self.n_heads, self.head_dim).transpose(1, 2)
         k = self.wk(x).view(b, t, self.n_heads, self.head_dim).transpose(1, 2)
         v = self.wv(x).view(b, t, self.n_heads, self.head_dim).transpose(1, 2)
-        q = _apply_rope(q, cos, sin)
-        k = _apply_rope(k, cos, sin)
+        c_slice = cos[pos_offset : pos_offset + t]
+        s_slice = sin[pos_offset : pos_offset + t]
+        q = _apply_rope(q, c_slice, s_slice)
+        k = _apply_rope(k, c_slice, s_slice)
+        if past_kv is not None:
+            pk, pv = past_kv
+            k = torch.cat([pk, k], dim=2)
+            v = torch.cat([pv, v], dim=2)
+        new_kv = (k, v)
+        # During single-token incremental decode, attend causally to full cached prefix
+        use_causal = past_kv is None and t > 1
         y = F.scaled_dot_product_attention(
             q, k, v,
-            is_causal=True,
+            is_causal=use_causal,
             dropout_p=self.dropout if self.training else 0.0,
         )
-        return self.wo(y.transpose(1, 2).contiguous().view(b, t, d))
+        return self.wo(y.transpose(1, 2).contiguous().view(b, t, d)), new_kv
 
 
 class SwiGLU(nn.Module):
@@ -139,10 +155,18 @@ class TransformerBlock(nn.Module):
         self.norm2 = RMSNorm(cfg.d_model)
         self.ffn = SwiGLU(cfg)
 
-    def forward(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
-        x = x + self.attn(self.norm1(x), cos, sin)
+    def forward(
+        self,
+        x: torch.Tensor,
+        cos: torch.Tensor,
+        sin: torch.Tensor,
+        past_kv: tuple[torch.Tensor, torch.Tensor] | None = None,
+        pos_offset: int = 0,
+    ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
+        h, new_kv = self.attn(self.norm1(x), cos, sin, past_kv=past_kv, pos_offset=pos_offset)
+        x = x + h
         x = x + self.ffn(self.norm2(x))
-        return x
+        return x, new_kv
 
 
 class SymbolicTransformer(nn.Module):
@@ -178,7 +202,7 @@ class SymbolicTransformer(nn.Module):
             raise ValueError(f"Sequence length {t} exceeds max_seq_len {self.cfg.max_seq_len}")
         x = self.tok_emb(idx)
         for blk in self.blocks:
-            x = blk(x, self.rope_cos, self.rope_sin)
+            x, _ = blk(x, self.rope_cos, self.rope_sin)
         logits = self.lm_head(self.norm_f(x))
         loss = None
         if targets is not None:
@@ -196,20 +220,55 @@ class SymbolicTransformer(nn.Module):
         eos_id: int,
         max_new_tokens: int = 128,
         device: torch.device | None = None,
+        use_cache: bool = True,
     ) -> list[int]:
         dev = device or next(self.parameters()).device
         self.eval()
-        ids = torch.tensor([prompt_ids], dtype=torch.long, device=dev)
+        if not use_cache:
+            ids = torch.tensor([prompt_ids], dtype=torch.long, device=dev)
+            out: list[int] = []
+            for _ in range(max_new_tokens):
+                if ids.size(1) >= self.cfg.max_seq_len:
+                    break
+                logits, _ = self.forward(ids)
+                next_id = int(torch.argmax(logits[0, -1]).item())
+                if next_id == eos_id:
+                    break
+                out.append(next_id)
+                ids = torch.cat([ids, torch.tensor([[next_id]], dtype=torch.long, device=dev)], dim=1)
+            return out
+
+        # KV-cached prefill + O(1)-step incremental decode
+        prompt = torch.tensor([prompt_ids], dtype=torch.long, device=dev)
+        if prompt.size(1) >= self.cfg.max_seq_len:
+            return []
+        x = self.tok_emb(prompt)
+        kv_cache: list[tuple[torch.Tensor, torch.Tensor]] = []
+        for blk in self.blocks:
+            x, new_kv = blk(x, self.rope_cos, self.rope_sin, past_kv=None, pos_offset=0)
+            kv_cache.append(new_kv)
+        logits = self.lm_head(self.norm_f(x[:, -1:, :]))
+        next_id = int(torch.argmax(logits[0, -1]).item())
         out: list[int] = []
+        cur_pos = prompt.size(1)
+
         for _ in range(max_new_tokens):
-            if ids.size(1) >= self.cfg.max_seq_len:
-                break
-            logits, _ = self.forward(ids)
-            next_id = int(torch.argmax(logits[0, -1]).item())
-            if next_id == eos_id:
+            if next_id == eos_id or cur_pos >= self.cfg.max_seq_len:
                 break
             out.append(next_id)
-            ids = torch.cat([ids, torch.tensor([[next_id]], dtype=torch.long, device=dev)], dim=1)
+            if len(out) >= max_new_tokens:
+                break
+            step_tok = torch.tensor([[next_id]], dtype=torch.long, device=dev)
+            x = self.tok_emb(step_tok)
+            for i, blk in enumerate(self.blocks):
+                x, new_kv = blk(
+                    x, self.rope_cos, self.rope_sin,
+                    past_kv=kv_cache[i], pos_offset=cur_pos,
+                )
+                kv_cache[i] = new_kv
+            logits = self.lm_head(self.norm_f(x))
+            next_id = int(torch.argmax(logits[0, -1]).item())
+            cur_pos += 1
         return out
 
 

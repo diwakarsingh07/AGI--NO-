@@ -55,10 +55,10 @@ def _gen_algebra(rng: random.Random, ood: bool) -> dict[str, Any]:
         return val
 
     if kind == "expand":
-        a = _nz(1, 5) if not ood else _nz(4, 9)
-        c = _nz(1, 4) if not ood else _nz(3, 7)
-        b = _nz(lo, hi)
-        d = _nz(lo, hi)
+        a = _nz(1, 7) if not ood else _nz(5, 11)
+        c = _nz(1, 6) if not ood else _nz(4, 9)
+        b = _nz(-12, 12) if not ood else _nz(13, 19)
+        d = _nz(-12, 12) if not ood else _nz(13, 19)
         expr = (a * _X + b) * (c * _X + d)
         ans = sp.expand(expr)
         return {
@@ -68,8 +68,8 @@ def _gen_algebra(rng: random.Random, ood: bool) -> dict[str, Any]:
         }
 
     if kind == "factor_quad":
-        p = _nz(-8, 8) if not ood else rng.choice([-11, -10, -9, 9, 10, 11, 12])
-        q = _nz(-8, 8) if not ood else _nz(-12, 12)
+        p = _nz(-12, 12) if not ood else rng.choice([-16, -15, -14, -13, 13, 14, 15, 16])
+        q = _nz(-12, 12) if not ood else _nz(-16, 16)
         fact = sp.factor((_X - p) * (_X - q))
         poly = sp.expand((_X - p) * (_X - q))
         bt = None
@@ -82,8 +82,8 @@ def _gen_algebra(rng: random.Random, ood: bool) -> dict[str, Any]:
         }
 
     if kind == "diff_sq":
-        a = _nz(1, 4) if not ood else _nz(5, 8)
-        b = _nz(1, 10) if not ood else _nz(11, 18)
+        a = _nz(1, 6) if not ood else _nz(7, 11)
+        b = _nz(1, 14) if not ood else _nz(15, 24)
         poly = a * a * _X**2 - b * b
         fact = (a * _X - b) * (a * _X + b)
         return {
@@ -93,21 +93,21 @@ def _gen_algebra(rng: random.Random, ood: bool) -> dict[str, Any]:
         }
 
     if kind == "solve_linear":
-        sol = rng.randint(-9, 9) if not ood else rng.choice([-15, -13, -11, 11, 13, 15])
-        a = _nz(2, 8) if not ood else _nz(6, 12)
-        b = rng.randint(-12, 12)
+        sol = rng.randint(-15, 15) if not ood else rng.choice([-25, -21, -19, 19, 21, 25])
+        a = _nz(2, 12) if not ood else _nz(8, 16)
+        b = rng.randint(-20, 20)
         rhs_val = a * sol + b
         return {
             "domain": "algebra", "task": "solve",
             "expr": f"{a}*x + ({b}) = {rhs_val}",
-            "lhs": f"{a}*({sol}) + ({b})",
-            "rhs": str(rhs_val),
+            "lhs": f"solve(Eq({a}*x + ({b}), {rhs_val}), x)[0]",
+            "rhs": str(sol),
             "answer": str(sol),
             "backtrack": f"{sol + 1}" if rng.random() < 0.2 else None,
         }
 
     # det2
-    vals = [rng.randint(-6, 6) if not ood else rng.randint(-11, 11) for _ in range(4)]
+    vals = [rng.randint(-9, 9) if not ood else rng.randint(-15, 15) for _ in range(4)]
     det = vals[0] * vals[3] - vals[1] * vals[2]
     m_str = f"Matrix([[{vals[0]}, {vals[1]}], [{vals[2]}, {vals[3]}]]).det()"
     return {
@@ -158,13 +158,13 @@ def _gen_calculus(rng: random.Random, ood: bool) -> dict[str, Any]:
         }
 
     if kind == "int_poly":
-        n = rng.randint(1, 5) if not ood else rng.randint(4, 8)
-        c = rng.randint(1, 6) * (n + 1)
+        n = rng.randint(1, 6) if not ood else rng.randint(5, 9)
+        c = rng.randint(1, 12) * (n + 1)
         expr = c * _X**n
         ans = sp.integrate(expr, _X)
         return {
             "domain": "calculus", "task": "integrate",
-            "expr": str(expr), "lhs": f"diff({ans}, x)", "rhs": str(expr), "answer": str(ans),
+            "expr": str(expr), "lhs": f"integrate({expr}, x)", "rhs": str(ans), "answer": str(ans),
             "backtrack": None,
         }
 
