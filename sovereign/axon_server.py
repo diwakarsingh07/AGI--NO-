@@ -62,8 +62,14 @@ def _read_stxf_header(bin_path: Path) -> dict[str, Any]:
         return {}
 
 
+def _record_best(found: dict[str, Path], bp: Path) -> None:
+    prev = found.get(bp.name)
+    if prev is None or bp.stat().st_size > prev.stat().st_size:
+        found[bp.name] = bp
+
+
 def scan_live_modules() -> list[dict[str, Any]]:
-    """Discover all real `mod_*.bin` files across known artifact locations."""
+    """Discover all real `mod_*.bin` files across known artifact locations (preferring largest)."""
     found: dict[str, Path] = {}
     for base in SEARCH_ROOTS:
         if not base.is_dir():
@@ -73,10 +79,10 @@ def scan_live_modules() -> list[dict[str, Any]]:
             for child in base.glob("mod_*"):
                 if child.is_dir():
                     for bp in child.rglob("mod_*.bin"):
-                        found[bp.name] = bp
+                        _record_best(found, bp)
         else:
             for bp in base.rglob("mod_*.bin"):
-                found[bp.name] = bp
+                _record_best(found, bp)
 
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
