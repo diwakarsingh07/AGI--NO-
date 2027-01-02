@@ -32,6 +32,7 @@
   .node:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 6px 22px rgba(0,0,0,.45)}
   .node.live{border-color:rgba(56,245,164,.55);background:linear-gradient(135deg,#0a2024,#0a1524)}
   .node.train{border-color:rgba(255,190,85,.45);background:linear-gradient(135deg,#1f180b,#0a1524)}
+  .node.future{border-color:rgba(176,124,255,.45);background:linear-gradient(135deg,#18102c,#0a1524)}
   .node.hidden{display:none}
   .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
   .name{font-weight:600;font-size:13px;color:#edf7ff}
@@ -40,6 +41,7 @@
   .badge{font:10px monospace;padding:2px 7px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
   .badge.live{background:rgba(56,245,164,.14);color:var(--green);border:1px solid rgba(56,245,164,.45)}
   .badge.train{background:rgba(255,190,85,.14);color:var(--amber);border:1px solid rgba(255,190,85,.4)}
+  .badge.future{background:rgba(176,124,255,.16);color:#c9a2ff;border:1px solid rgba(176,124,255,.45)}
   .sandboxes{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
   .sb{background:#07111d;border:1px dashed #244566;border-radius:12px;padding:10px 12px;font:11px monospace;color:#b8d6ee}
   .sb b{color:var(--cyan);display:block;margin-bottom:3px;font-size:12px}
@@ -67,9 +69,10 @@
 </header>
 
 <div class="filters">
-  <button class="fbtn active" data-f="all">All (16)</button>
+  <button class="fbtn active" data-f="all">All (24)</button>
   <button class="fbtn" data-f="live">Live on D:\ (8)</button>
   <button class="fbtn" data-f="train">Kaggle Wave 1+3 (8)</button>
+  <button class="fbtn" data-f="future">V4 Super-Adv Future (8)</button>
 </div>
 
 <div class="tree">
@@ -157,6 +160,19 @@ const DATA = [
       {id:"mod_015_mechanics_eng.bin", name:"Mechanical Eng", status:"train", mb:"~15 MB", score:"Training on Kaggle T4 (Wave 3)", tasks:"torque, gear ratio, beam bending stress, torsion shear, Reynolds number, heat conduction, Otto efficiency", ver:"safe_eval_numeric"},
       {id:"mod_016_robotics_ctrl.bin", name:"Robotics & Control", status:"train", mb:"~15 MB", score:"Training on Kaggle T4 (Wave 3)", tasks:"PID step response, 2D rotation matrix, planar 2-DOF FK, damping ratio, 1D Kalman update", ver:"safe_eval_numeric + kinematics"}
     ]
+  },
+  {
+    cluster: "F · V4 Super-Adv Research (Future)",
+    items: [
+      {id:"mod_017_math_phd.bin", name:"PhD Math Engine", status:"future", mb:"30–100 MB", score:"Planned V4 · Research Level", tasks:"PDEs, SVD, Jordan forms, complex analysis, measure theory, abstract algebra (groups/rings/fields), topology", ver:"SymPy + numerical PDE/FEM check"},
+      {id:"mod_018_lean4_mathlib.bin", name:"Lean 4 Proof Master", status:"future", mb:"30–100 MB", score:"Planned V4 · Theorem Proving", tasks:"Full multi-step formal theorem proving & tactic search over Mathlib lemmas", ver:"Lean 4 kernel (zero hallucination)"},
+      {id:"mod_019_quantum_chem.bin", name:"Quantum Chem & Drug", status:"future", mb:"30–100 MB", score:"Planned V4 · Discovery Level", tasks:"DFT molecular orbitals, reaction pathways, catalyst/battery/drug candidate screening", ver:"PySCF + RDKit"},
+      {id:"mod_020_physics_qft.bin", name:"GR / QFT / CFD", status:"future", mb:"30–100 MB", score:"Planned V4 · Research Level", tasks:"General relativity tensors, QFT Feynman rules, Navier-Stokes CFD, structural FEM", ver:"Tensor/conservation + FEM solver"},
+      {id:"mod_021_bio_protein.bin", name:"Bio Protein & Gene", status:"future", mb:"30–100 MB", score:"Planned V4 · Discovery Level", tasks:"Protein folding geometry, binding affinity, genomics/CRISPR simulation", ver:"OpenMM + structural verifier"},
+      {id:"mod_022_code_polyglot.bin", name:"Polyglot Systems Code", status:"future", mb:"30–100 MB", score:"Planned V4 · Engineering", tasks:"C++, Rust, Go, JS/TS, SQL, Bash algorithms, OS kernels & concurrent systems", ver:"g++, rustc, go test, sqlite3, node"},
+      {id:"mod_023_eda_spice.bin", name:"EDA / SPICE / FPGA", status:"future", mb:"30–100 MB", score:"Planned V4 · Chip & PCB", tasks:"Analog/digital SPICE netlists, PCB signal integrity, Verilog/RTL logic synthesis", ver:"ngspice + Icarus Verilog"},
+      {id:"mod_024_curiosity_core.bin", name:"Autonomous Discovery", status:"future", mb:"15–30 MB", score:"Planned V4 · Continual Loop", tasks:"arXiv paper mining, hypothesis proposal, sandbox experiment loop & sleep consolidation", ver:"Regression gate (should_promote)"}
+    ]
   }
 ];
 
@@ -172,7 +188,7 @@ function render(filter="all"){
       const el = document.createElement("div");
       el.className = `node ${it.status}` + ((filter!=="all" && it.status!==filter) ? " hidden" : "");
       el.innerHTML = `
-        <div class="row"><span class="name">${it.name}</span><span class="badge ${it.status}">${it.status==="live"?"LIVE":"TRAIN"}</span></div>
+        <div class="row"><span class="name">${it.name}</span><span class="badge ${it.status}">${it.status==="live"?"LIVE":it.status==="train"?"TRAIN":"FUTURE"}</span></div>
         <div class="file">${it.id} · ${it.mb}</div>
         <div class="score">${it.score}</div>
       `;
