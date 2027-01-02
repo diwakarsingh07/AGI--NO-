@@ -49,7 +49,7 @@ for(let k=0;k<100;k++){
  if(k)fibers.push([cells[p.index-10],p])
  }}
 for(let i=0;i<cells.length;i++)if(i%10===3)fibers.push([cells[i],cells[(i+100)%1000]]);
-let W,H,d,cx,cy,scale,yaw,pitch,zoom,ox,oy,dirty=true,spin=false,play=true,auto=true,selected=null,portrait,ax,ay,az;
+let W,H,d,cx,cy,scale,yaw,pitch,zoom,ox,oy,dirty=true,spin=false,play=true,auto=false,selected=null,portrait,ax,ay,az;
 let ty,tp,tz,tx,tt,fx,fy,fz;
 const pointers=new Map();
 function home(){ty=.37;tp=.32;tz=1;tx=tt=fx=fy=fz=0;dirty=true}
@@ -492,7 +492,7 @@ function frame(now){
  ax=ease(ax,fx);ay=ease(ay,fy);az=ease(az,fz);
  if(dirty||play)draw();requestAnimationFrame(frame)
 }
-pulse(253);requestAnimationFrame(frame)
+requestAnimationFrame(frame)
 
 let liveModOpen = true;
 $('modsBtn').onclick = () => {
@@ -513,7 +513,7 @@ async function pollStatus() {
       `<span style="color:${m.live ? '#7ef3ff' : '#587086'}">${m.live ? m.mb + ' MB' : 'ready'}</span></div>`
     ).join('');
     if (lastLiveCount !== -1 && s.live_count > lastLiveCount) {
-      pulse();
+      pulse(500);
       $('result').textContent = `New brick detected! Now ${s.live_count} live modules (${s.total_live_mb} MB).`;
     }
     lastLiveCount = s.live_count;
@@ -558,10 +558,18 @@ $('askBar').onsubmit = async (e) => {
   const q = $('askInput').value.trim();
   if (!q) return;
   $('result').textContent = `Thinking: ${q} …`;
-  pulse();
   try {
     const r = await fetch(`/api/ask?q=${encodeURIComponent(q)}`, {cache: 'no-store'});
     const d = await r.json();
+    if (d.tier === 'tier1_reflex') {
+      pulse(d.task && d.task.includes('_to_') ? 8200 : 1200);
+    } else if (d.task === 'diff' || d.task === 'integrate' || d.task === 'limit') {
+      pulse(1000);
+    } else if (d.domain === 'physics' || d.domain === 'astrophysics') {
+      pulse(3500);
+    } else {
+      pulse(500);
+    }
     const ok = d.verified ? '✅ VERIFIED' : '❌ REJECTED';
     const msg = `${ok} [${d.tier} · ${d.elapsed_ms} ms] ${d.answer ?? d.reason ?? 'no answer'}`;
     answer = msg;
