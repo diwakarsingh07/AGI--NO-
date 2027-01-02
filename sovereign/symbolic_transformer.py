@@ -54,6 +54,7 @@ class TransformerConfig:
 PRESETS: dict[str, dict[str, int]] = {
     "mvp": {"d_model": 128, "n_layers": 4, "n_heads": 4, "d_ff": 384, "max_seq_len": 192},
     "small_15m": {"d_model": 512, "n_layers": 5, "n_heads": 8, "d_ff": 1280, "max_seq_len": 256},
+    "long_15m": {"d_model": 512, "n_layers": 5, "n_heads": 8, "d_ff": 1280, "max_seq_len": 640},
     "med_30m": {"d_model": 640, "n_layers": 6, "n_heads": 10, "d_ff": 1792, "max_seq_len": 256},
 }
 
@@ -496,8 +497,12 @@ def evaluate_unseen(
     test_records: list[dict[str, Any]],
     max_eval: int | None = None,
     max_new_tokens: int = 128,
+    module_key: str | None = None,
 ) -> dict[str, Any]:
-    """Evaluate strictly on unseen held-out problems with SymPy equivalence & step check."""
+    """Evaluate strictly on unseen held-out problems with domain verifier / SymPy check."""
+    from .verifiers import VERIFY_DISPATCH
+
+    domain_verifier = VERIFY_DISPATCH.get(module_key) if module_key else None
     dev = next(model.parameters()).device
     subset = test_records[:max_eval] if max_eval else test_records
     exact = 0
@@ -519,8 +524,16 @@ def evaluate_unseen(
         step_ok = False
         st_m = re.search(r"<STEP>\s*lhs=(.*?)\s*;\s*rhs=(.*?)\s*<CHECK>", out_txt, flags=re.S)
         if st_m:
-            v = verify_derivation_steps([{"lhs": st_m.group(1).strip(), "rhs": st_m.group(2).strip()}])
-            step_ok = bool(v["accepted"])
+            lhs_s = st_m.group(1).strip()
+            rhs_s = st_m.group(2).strip()
+            if domain_verifier is not None:
+                # For code_py_c / graphics_3d, payload is in <ANS> rather than duplicated in rhs
+                check_rhs = pred_ans if rhs_s == "plan_ok" else rhs_s
+                v = domain_verifier(lhs_s, check_rhs, r.get("task", ""))
+                step_ok = bool(v.get("valid"))
+            else:
+                v = verify_derivation_steps([{"lhs": lhs_s, "rhs": rhs_s}])
+                step_ok = bool(v["accepted"])
             if step_ok:
                 step_verified += 1
 
@@ -572,7 +585,10 @@ def main() -> None:
     tr.add_argument("--batch-size", type=int, default=32)
     tr.add_argument("--lr", type=float, default=1e-3)
     tr.add_argument("--max-eval", type=int, default=100)
+    tr.add_argument("--max-new-tokens", type=int, default=128)
     tr.add_argument("--device", default="auto")
+    tr.add_argument("--module-name", default="mod_001_math_v2.bin")
+    tr.add_argument("--domain", default="math")
 
     args = ap.parse_args()
     if args.cmd == "train":
@@ -591,13 +607,15 @@ def main() -> None:
             batch_size=args.batch_size, lr=args.lr,
             device=args.device,
         )
-        bin_meta = save_int8_module(model, tok, out / "mod_001_math_v2.bin", domain="math")
-        reloaded, _ = load_int8_module(out / "mod_001_math_v2.bin", tok, device=train_info["device"])
+        mod_path = out / args.module_name
+        bin_meta = save_int8_module(model, tok, mod_path, domain=args.domain)
+        reloaded, _ = load_int8_module(mod_path, tok, device=train_info["device"])
+        mod_key = args.module_name.removesuffix(".bin")
         eval_id_report = (
-            evaluate_unseen(reloaded, tok, test_id_recs, max_eval=args.max_eval)
+            evaluate_unseen(reloaded, tok, test_id_recs, max_eval=args.max_eval, max_new_tokens=args.max_new_tokens, module_key=mod_key)
             if test_id_recs else None
         )
-        eval_report = evaluate_unseen(reloaded, tok, test_recs, max_eval=args.max_eval)
+        eval_report = evaluate_unseen(reloaded, tok, test_recs, max_eval=args.max_eval, max_new_tokens=args.max_new_tokens, module_key=mod_key)
 
         report = {
             "tokenizer": tok_meta,
