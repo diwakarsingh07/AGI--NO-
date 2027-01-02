@@ -1,0 +1,567 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AXON · JARVIS Sovereign Brain (Live)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:black;color:#e2f5ff;overflow:hidden;font:13px system-ui;user-select:none}#sky,#space{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#sky{cursor:grab}#sky:active{cursor:grabbing}header,nav,footer,.row,.brand,#voice,.key{display:flex;align-items:center}header{position:absolute;left:3%;right:3%;top:23px;justify-content:space-between;pointer-events:none}.brand{font-size:21px;letter-spacing:5px;gap:12px;font-weight:700}.brand svg{width:34px;stroke:#8dd8ff;stroke-width:2;fill:none}small,#badge,#mode{color:#8daac0;font:11px monospace;letter-spacing:1px;text-transform:uppercase}.brand small{border-left:1px solid #334453;padding-left:16px}#badge{color:#9ce4ff}.key{position:absolute;left:3%;top:82px;gap:15px;flex-wrap:wrap;max-width:94%}button{border:0;color:#d5eafa;font:500 13px system-ui;border-radius:9px;background:transparent;padding:10px 12px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#153147;color:#bfefff}.key button{display:flex;align-items:center;gap:9px;padding:5px 6px;font-size:12px}.key button[aria-pressed=false]{opacity:.46;text-decoration:line-through}.key svg{width:20px}.key i{width:10px;height:10px;border-radius:50%;background:#daffff;box-shadow:0 0 10px 2px #27dfed}#hint{position:absolute;top:84px;right:3%;font:12px/1.8 monospace;text-align:right;color:#90a9c1;pointer-events:none}footer{position:absolute;bottom:20px;width:100%;flex-direction:column;gap:9px;pointer-events:none}nav,#voice{pointer-events:auto}nav{background:#07101bf2;border:1px solid #213448;border-radius:15px;padding:6px;gap:3px}#send{background:#a2dfff;color:#041427;font-weight:bold}#voice{max-width:95%;gap:15px;background:#000b;padding:0 10px;border-radius:9px}#result{font:12px monospace;color:#c2ddf2}#speak{color:#8cecf8}aside{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:281px;padding:18px;border:1px solid #294863;background:#07121df7;border-radius:16px;max-height:79vh;overflow:auto}.row{justify-content:space-between}h2{color:#a3defe;font-size:18px;margin:0}p{font-size:13px;line-height:1.55;color:#b7cde0}#heat{width:240px;height:120px;cursor:crosshair}#reading{margin:10px 0;font:12px monospace}#focus{background:#143450;width:100%}#close{font-size:20px;padding:0 6px}
+@media(max-width:810px){header{top:12px}.brand{font-size:16px;gap:7px}.brand small,#hint{display:none}#badge{font-size:9px}.key{top:51px;gap:5px}.key button{font-size:10px;gap:6px}.key small{display:none}footer{bottom:12px;gap:4px}nav{gap:0;padding:4px}button{font-size:11px;padding:9px 6px}#voice{gap:6px}#result{font-size:10px;line-height:1.5}#speak{white-space:nowrap}aside{right:50%;transform:translate(50%,-50%)}}
+@media(max-height:500px){header{display:none}.key{top:3px}footer{bottom:2px;gap:1px}#hint{display:none}button{padding:5px}nav{padding:2px}}
+@media(max-width:385px){nav button{padding:9px 4px;font-size:10px}.key button{padding:4px}.key{gap:3px}}
+#askBar{display:flex;gap:6px;pointer-events:auto;background:#07101bf2;border:1px solid #213448;border-radius:12px;padding:4px 6px;width:min(92vw,520px)}#askInput{flex:1;background:transparent;border:0;outline:0;color:#e2f5ff;font:12px monospace;padding:4px 6px}#askGo{background:#2374a8;color:#fff;font-weight:600;padding:5px 12px;border-radius:8px}#modPanel{position:absolute;left:3%;top:128px;width:270px;max-height:58vh;overflow:auto;padding:12px;border:1px solid #294863;background:#07121df0;border-radius:14px;pointer-events:auto;font:11px monospace}.mrow{display:flex;justify-content:space-between;align-items:center;padding:4px 2px;border-bottom:1px solid #122638}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#324a5e}.dot.on{background:#3df2ff;box-shadow:0 0 8px #3df2ff}#modPanel h3{margin:0 0 8px;font:600 12px monospace;color:#9ce4ff;display:flex;justify-content:space-between}</style>
+<canvas id="space"></canvas><canvas id="sky" aria-label="3D micro-models and translator neurons"></canvas>
+<header><div class="brand"><svg viewBox="0 0 34 32"><path d="M2 27 16 4l15 23H19l-5-8M9 27l7-12 4 7h7"/></svg>AXON<small>JARVIS Sovereign · Live</small></div><div id="badge">● Connecting…</div></header>
+<div class="key"><button id="peers" aria-pressed="true"><svg viewBox="0 0 20 22"><path fill="#dbf6ff" d="M1 6 10 1 19 6 10 11Z"/><path fill="#80d3ff" d="M1 6 10 11V21L1 16Z"/><path fill="#4186c3" d="M19 6 10 11V21L19 16Z"/></svg>10,000 × 200z</button><button id="neurons" aria-pressed="true"><i></i>1B translator</button><button id="lens" aria-pressed="true" title="Depth of field above 3× zoom">Lens</button><small id="lensInfo">1.0×</small></div>
+<div id="hint">Drag to orbit · Scroll to zoom<br>Click a cube or neuron to inspect</div>
+<div id="modPanel"><h3><span>Sovereign Bricks</span><span id="modCount">0/16</span></h3><div id="modList">Scanning…</div></div><footer><form id="askBar"><input id="askInput" placeholder="Ask JARVIS (e.g. diff 9*exp(7*x), gcd(1071, 462), 100 C to F)" autocomplete="off"><button id="askGo" type="submit">Ask</button></form><div id="voice"><span id="result">Exchanging peer messages…</span><button id="speak">▷ Speak</button></div>
+<nav><button id="send">↗ Pulse</button><button id="auto" aria-pressed="true">Auto</button><button id="spin" aria-pressed="false">Orbit</button><button id="pause">Pause</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button><button id="macro">Macro</button><button id="modsBtn" aria-pressed="true">Bricks</button><button id="about">1B</button></nav></footer>
+<aside id="panel" hidden><div class="row"><h2 id="title"></h2><button id="close">×</button></div><p id="detail"></p><div id="weights"><div class="row"><small>Layer 1</small><small>Layer 2</small></div><canvas id="heat" width="480" height="240"></canvas><div id="reading"></div></div><button id="focus">Focus view</button></aside>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),canvas=$('sky'),c=canvas.getContext('2d'),bg=$('space'),{PI,sin,cos,abs,exp,min,max,floor,sqrt}=Math;
+let seed=7107,rand=()=> (seed=seed*16807%2147483647)/2147483647,jit=()=>2*rand()-1;
+const N=10000,P=[],edges=[],T=[],weights=new Float32Array(N*200),D={id:-1};
+for(let i=0;i<weights.length;i++)weights[i]=jit()*.51;
+// Four spatial levels give each of the 100 small neighborhoods its own branching structure.
+for(let h=0;h<10;h++){
+ let angle=h*PI/5+.13+jit()*.095,tilt=jit()*.68,curve=jit()*.44;
+ for(let k=0;k<10;k++){
+ let b=angle+(k-4.5)*.058,depth=tilt+jit()*.54,span=210+rand()*138,tw=curve+jit()*.22;
+ for(let j=0;j<100;j++){
+ let r=span*(.07+.94*j/99)+jit()*15,a=b+tw*r/330+.055*sin(j*.066+k),fork=sin(j*.43+h)*r*.047,off=jit()*(7+.055*r)+fork;
+ let x=1.56*(cos(a)*r-sin(a)*off),y=.94*(sin(a)*r+cos(a)*off),z=depth*r*.8+31*sin(j*.05+k)+jit()*20;
+ let p={x,y,z,id:P.length,n:[],t:-1e6,energy:0,X:0,Y:0,K:0,Z:0};P.push(p);if(j===85)T.push(p)
+ }}}
+function connect(i,j){let a=P[i],b=P[j];a.n.push(j);b.n.push(i);edges.push([a,b])}
+for(let i=0;i<N;i++){
+ let j=i%100,base=i-j;
+ for(let k=1;k<=8;k++)connect(i,base+(j+k)%100);
+ connect(i,(i+100)%N);connect(i,(i+1000)%N)
+}
+let peers=true,neurons=true,chosen=null;
+const cells=[],fibers=[],taps=[];
+for(let k=0;k<100;k++){
+ let prev=null;
+ for(let j=0;j<10;j++){
+ let a=P[k*100+5+j*10],p={id:-1,x:a.x+jit()*24,y:a.y+jit()*20,z:a.z+jit()*29,index:cells.length};
+ cells.push(p);
+ if(prev){p.link=fibers.length;fibers.push([prev,p])}if(j===8)taps.push({p:a,q:p});prev=p;
+ if(k)fibers.push([cells[p.index-10],p])
+ }}
+for(let i=0;i<cells.length;i++)if(i%10===3)fibers.push([cells[i],cells[(i+100)%1000]]);
+let W,H,d,cx,cy,scale,yaw,pitch,zoom,ox,oy,dirty=true,spin=false,play=true,auto=true,selected=null,portrait,ax,ay,az;
+let ty,tp,tz,tx,tt,fx,fy,fz;
+const pointers=new Map();
+function home(){ty=.37;tp=.32;tz=1;tx=tt=fx=fy=fz=0;dirty=true}
+home();yaw=ty;pitch=tp;zoom=1;ox=oy=ax=ay=az=0;
+function resize(){
+ W=innerWidth;H=innerHeight;portrait=W/H<.84;d=min(1.65,devicePixelRatio);
+ for(let el of [canvas,bg]){el.width=W*d;el.height=H*d}
+ cx=W/2;cy=H/2+(H<500?-16:0);let h=H-(H<=500?105:portrait?195:211);
+ scale=max(.08,portrait?min(W/765,h/1150):min(W/1130,h/696));dirty=true
+}
+window.onresize=resize;resize();
+let A,B,U,V;
+function project(p){
+ let x=p.x-ax,y=p.y-ay,z=p.z-az,q=z*A-x*B,r=x*A+z*B,s=y*U+q*V;
+ p.Z=q*U-y*V;p.K=scale*zoom*2250/(2250-p.Z);
+ p.X=cx+ox+(portrait?-s:r)*p.K;p.Y=cy+oy+(portrait?r:s)*p.K;return p
+}
+function sprite(col){
+ let el=document.createElement('canvas');el.width=el.height=80;let q=el.getContext('2d'),a=q.createRadialGradient(40,40,0,40,40,40);
+ for(let [r,v] of [[0,'ff'],[.09,'af'],[.28,'4a'],[.56,'17'],[1,'00']])a.addColorStop(r,col+v);
+ q.fillStyle=a;q.fillRect(0,0,80,80);return el
+}
+const mint=sprite('#43eaff');
+function glow(q,img,x,y,r){q.drawImage(img,x-r,y-r,2*r,2*r)}
+function line(q,a,b){q.moveTo(a.X,a.Y);q.lineTo(b.X,b.Y)}
+function curve(a,b,u,k){
+ let v=u*(1-u)*k;
+ return {x:a.x+(b.x-a.x)*u+(b.y-a.y)*v,y:a.y+(b.y-a.y)*u+(a.z-b.z)*v,z:a.z+(b.z-a.z)*u+(b.x-a.x)*v}
+}
+let useLens=true;
+const paths=fibers.concat(taps.map(e=>[e.p,e.q])),twigs=[];
+function bend(i){return (i%2?1:-1)*(.35+.48*abs(sin(i*39)))}
+for(let p of cells){
+ p.radius=2.05+rand()*1.15;
+ for(let i=0;i<5;i++){
+ let a=i*1.2566+p.index+jit()*.28,b=jit()*1.07;
+ let u=p;
+ for(let j=0;j<3;j++){
+ a+=jit()*.45;b+=jit()*.38;
+ let l=3+rand()*2.7,v={x:u.x+l*cos(a)*cos(b),y:u.y+l*sin(a)*cos(b),z:u.z+l*sin(b)};
+ twigs.push([u,v,.87-j*.30]);
+ if(j===1){let s=a+(rand()>.5?1:-1)*.87;
+ let w={x:v.x+cos(s)*4.6,y:v.y+sin(s)*4.6,z:v.z+jit()*3};twigs.push([v,w,.32])}
+ u=v
+ }}}
+const vs=`#version 300 es
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 offset;
+layout(location=2) in vec4 color;
+uniform vec4 rot;
+uniform vec3 pivot;
+uniform vec4 view;
+uniform vec4 opt;
+uniform highp int mode;
+out vec4 tint;
+out vec3 local;
+out vec3 normal;
+out vec3 eye;
+vec3 camera(vec3 p){
+ float x=dot(p.xz,rot.xy),q=dot(p.xz,vec2(-rot.y,rot.x));
+ float y=dot(vec2(p.y,q),rot.zw),z=dot(vec2(-p.y,q),rot.wz);
+ return vec3(opt.x>0.?vec2(-y,x):vec2(x,y),z);
+}
+void main(){
+ local=offset;normal=vec3(0.);tint=color;
+ vec3 p=camera(pos-pivot);
+ float w=1.-p.z/2250.;
+ if(mode==0){
+   p+=camera(offset);
+   normal=camera(color.xyz);
+   tint=vec4(1.);
+ }else if(mode==2){
+   vec3 dir=camera(color.xyz-pos);
+   p+=dir*offset.x;
+   vec2 side=vec2(-dir.y,dir.x)/max(.001,length(dir.xy));
+   float radius=.72*color.w*(1.-.18*offset.x);
+   float px=radius*opt.y*opt.z/w;
+   p.xy+=normalize(dir.xy+vec2(.000001))*(offset.x-.5)*radius*.85;
+   p.xy+=side*offset.y*max(radius,.58*w/(opt.y*opt.z));
+   tint.a=clamp(px/.58,.32,1.);
+   normal=vec3(side,0.);
+ }else if(mode==3||mode==4){
+   p.xy+=offset.xy*color.w;
+ }
+ eye=p;w=1.-p.z/2250.;
+ gl_Position=vec4((p.xy*opt.y+view.xy*w)*view.zw,-p.z/1800.,w);
+}`;
+const fsCode=`#version 300 es
+precision highp float;
+in vec4 tint;
+in vec3 local;
+in vec3 normal;
+in vec3 eye;
+uniform highp int mode;
+uniform vec4 rot;
+uniform vec4 opt;
+out vec4 frag;
+vec3 camera(vec3 p){
+ float x=dot(p.xz,rot.xy),q=dot(p.xz,vec2(-rot.y,rot.x));
+ float y=dot(vec2(p.y,q),rot.zw),z=dot(vec2(-p.y,q),rot.wz);
+ return vec3(opt.x>0.?vec2(-y,x):vec2(x,y),z);
+}
+void main(){
+ gl_FragDepth=gl_FragCoord.z;
+ vec3 L=normalize(vec3(-.41,-.82,.6));
+ vec3 V=normalize(vec3(0.,0.,2250.)-eye);
+ float fog=clamp(.72+eye.z*.0021,.13,1.12);
+ float macro=smoothstep(2.,7.,opt.y);
+ float focus=exp(-abs(eye.z)*.017);
+ float visibility=mix(fog,.09+.97*focus,macro);
+ if(mode==0){
+   vec3 d=abs(local)/1.57;
+   float boundary=min(max(d.x,d.y),min(max(d.x,d.z),max(d.y,d.z)));
+   vec3 bevel=sign(local)*max(d-.858,vec3(0.));
+   vec3 n=normalize(mix(normal,camera(normalize(bevel)),smoothstep(2.,6.,opt.y)));
+   vec3 r=reflect(-V,n);
+   float diff=max(0.,dot(n,L));
+   float fres=pow(1.-clamp(dot(n,V),0.,1.),3.);
+   float strip=pow(max(0.,1.-abs(r.y+.48)*3.),5.);
+   float spec=pow(max(dot(n,normalize(V+L)),0.),50.);
+   float detail=smoothstep(3.,14.,opt.y);
+   float lip=smoothstep(.81,.92,boundary)*detail;
+   float band=exp(-abs(boundary-.74)*64.)*detail;
+   vec3 base=vec3(.24,.61,.93)*( .64+.74*diff)+vec3(.18,.19,.21)*diff;
+   base+=vec3(.29,.4,.51)*(fres+strip*.48+spec*1.6+lip*.31);
+   base*=1.-.38*band;
+   base+=vec3(.13,.22,.27)*pow(max(0.,1.-boundary),2.);
+   frag=vec4(base*visibility,1.);
+ }else if(mode==1){
+   frag=vec4(tint.rgb*visibility,tint.a*mix(.84,1.12,macro));
+ }else if(mode==2){
+   float side=local.y;
+   float nz=sqrt(max(.0,1.-side*side));
+   vec3 n=normal*side+vec3(0.,0.,nz);
+   float spec=pow(max(dot(n,normalize(L+V)),0.),18.);
+   vec3 col=vec3(.024,.113,.36)+vec3(.03,.235,.48)*max(0.,dot(n,L))+vec3(.29,.58,.87)*spec;
+   float al=tint.a*(1.-smoothstep(.81,1.,abs(side)));
+   frag=vec4(col*visibility,al);
+ }else if(mode==3){
+   float r=length(local.xy);
+   if(r>=1.)discard;
+   float nz=sqrt(1.-r*r);
+   vec3 n=vec3(local.xy,nz);
+   float front=eye.z+nz*tint.a;
+   gl_FragDepth=.5-.5*front/(1800.*(1.-front/2250.));
+   float spec=pow(max(dot(n,normalize(V+L)),0.),68.);
+   float rim=pow(1.-nz,1.65);
+   float shell=sin(16.*r+local.x*3.)*.06;
+   float core=exp(-r*r*6.);
+   vec3 body=vec3(.01,.22,.43)+vec3(.0,.49,.55)*max(0.,dot(n,L));
+   body+=vec3(.46,1.,1.)*(rim*1.85+shell+core*.81)+spec;
+   frag=vec4(body*visibility,1.);
+ }else{
+   float r=length(local.xy);
+   float glow=exp(-r*r*5.)*(1.-smoothstep(.55,1.,r));
+   frag=vec4(tint.rgb,glow*visibility*.47);
+ }
+}`;
+function setupGL(gl){
+ function compile(a,b){
+ let program=gl.createProgram();
+ for(let [kind,code] of [[gl.VERTEX_SHADER,a],[gl.FRAGMENT_SHADER,b]]){
+ let shader=gl.createShader(kind);gl.shaderSource(shader,code);gl.compileShader(shader);
+ if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));gl.attachShader(program,shader)}
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));return program
+ }
+ let program=compile(vs,fsCode);
+ let uniform=n=>gl.getUniformLocation(program,n);
+ let rot=uniform('rot'),pivot=uniform('pivot'),view=uniform('view'),opt=uniform('opt'),mode=uniform('mode');
+ function upload(data,index,size,step=0){
+ let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(index);gl.vertexAttribPointer(index,size,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(index,step)
+ }
+ function vao(){let a=gl.createVertexArray();gl.bindVertexArray(a);return a}
+ let boxes=vao(),verts=[],colors=[];
+ for(let axis=0;axis<3;axis++)for(let sign of [-1,1]){
+ for(let i of [0,1,3,0,3,2]){let p=[0,0,0],n=[0,0,0];n[axis]=sign;p[axis]=sign;p[(axis+1)%3]=i&1?1:-1;p[(axis+2)%3]=i&2?1:-1;
+ verts.push(...p.map(x=>x*1.57));colors.push(...n,1)}
+ }
+ upload(P.flatMap(p=>[p.x,p.y,p.z]),0,3,1);upload(verts,1,3);upload(colors,2,4);
+ let lines=vao(),v=[],col=[];
+ function segment(a,b,alpha){v.push(a.x,a.y,a.z,b.x,b.y,b.z);for(let j=0;j<2;j++)col.push(.045,.282,.69,alpha)}
+ for(let i=0;i<edges.length;i++){
+ let [a,b]=edges[i],n=i%10===0?4:1,prev=a;
+ for(let j=1;j<=n;j++){
+ let pos=j===n?b:curve(a,b,j/n,(i%2?1:-1)*.48);
+ segment(prev,pos,i%10===0?.69:i%10<3?.27:i%10>=8?.052:.105);prev=pos
+ }}
+ upload(v,0,3);upload(col,2,4);const lineCount=v.length/3;
+ let tree=vao();v=[];col=[];
+ function tube(a,b,r){v.push(a.x,a.y,a.z);col.push(b.x,b.y,b.z,r)}
+ for(let i=0;i<paths.length;i++){
+ let [a,b]=paths[i],prev=a;
+ let radius=i<fibers.length?(i%2===0?.57:.39):.41;
+ for(let j=1;j<=10;j++){
+ let u=j*.1,next=j===10?b:curve(a,b,u,bend(i));
+ tube(prev,next,radius*(1.35-.62*sin(PI*u)));prev=next
+ }}
+ for(let [a,b,r] of twigs)tube(a,b,r);
+ let segCount=v.length/3;
+ // Batch the tiny segments to avoid thousands of small instances on integrated GPUs.
+ let strip=new Float32Array(6*10*segCount),at=0;
+ for(let i=0;i<segCount;i++)for(let j of [0,1,2,2,1,3]){
+  strip[at++]=v[i*3];strip[at++]=v[i*3+1];strip[at++]=v[i*3+2];
+  strip[at++]=j&1;strip[at++]=(j&2)-1;strip[at++]=0;
+  for(let k=0;k<4;k++)strip[at++]=col[i*4+k]
+ }
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,strip,gl.STATIC_DRAW);
+ for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?4:3,gl.FLOAT,false,40,i*12)}
+ 
+ function discs(list,r,color){
+ let obj=vao();upload(list.flatMap(p=>[p.x,p.y,p.z]),0,3,1);upload([-1,-1,0,1,-1,0,-1,1,0,1,1,0],1,3);upload(list.flatMap(p=>[...color,r*(p.radius||1)]),2,4,1);return obj
+ }
+ let soma=discs(cells,1,[0,0,0]),halo=discs(cells,4.9,[.01,.47,.83]),aura=discs(P,6.8,[.01,.145,.4]);
+ const post=compile(`#version 300 es
+out vec2 uv;
+void main(){uv=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(uv*2.-1.,0.,1.);}`,
+ `#version 300 es
+ precision highp float;
+ uniform sampler2D imageMap;
+ uniform highp sampler2D depthMap;
+ uniform vec3 lens;
+ in vec2 uv;
+ out vec4 frag;
+ float radius(vec2 p){
+ float depth=texture(depthMap,p).r;
+ return min(1.,abs(depth-.5)*27.)*lens.z;
+ }
+ void main(){
+ vec3 base=texture(imageMap,uv).rgb;
+ float rad=radius(uv);
+ vec3 acc=base;float wt=1.;
+ vec2 dir=vec2(1.,0.);
+ for(int i=0;i<14;i++){
+ dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+ vec2 q=uv+dir*lens.xy*rad*sqrt((float(i)+.5)/14.);
+ float w=.1+.9*smoothstep(.0,max(.01,rad*.55),radius(q));
+ acc+=texture(imageMap,q).rgb*w;wt+=w;
+ }
+ vec3 col=acc/wt;float r=length(uv-.5);
+ frag=vec4(col*(1.-.41*smoothstep(.28,.73,r)),1.);
+ }`);
+ let screen=vao(),buffer=gl.createFramebuffer(),textures=[gl.createTexture(),gl.createTexture()],size='';
+ let lens=gl.getUniformLocation(post,'lens');
+ gl.useProgram(post);gl.uniform1i(gl.getUniformLocation(post,'imageMap'),0);gl.uniform1i(gl.getUniformLocation(post,'depthMap'),1);
+ function prepare(){
+ gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);
+ let key=bg.width+'x'+bg.height;
+ if(size===key)return true;
+ for(let i=0;i<2;i++){
+ gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);
+ for(let t of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,t,gl.CLAMP_TO_EDGE);
+ for(let t of [gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D,t,i?gl.NEAREST:gl.LINEAR);
+ gl.texImage2D(gl.TEXTURE_2D,0,i?gl.DEPTH_COMPONENT24:gl.RGBA8,bg.width,bg.height,0,i?gl.DEPTH_COMPONENT:gl.RGBA,i?gl.UNSIGNED_INT:gl.UNSIGNED_BYTE,null);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,i?gl.DEPTH_ATTACHMENT:gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,textures[i],0)
+ }
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)return false;
+ size=key;return true
+ }
+ return ()=>{
+ let macro=useLens&&zoom>3&&prepare();
+ if(!macro)gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.useProgram(program);gl.viewport(0,0,bg.width,bg.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.uniform4f(rot,A,B,U,V);gl.uniform3f(pivot,ax,ay,az);gl.uniform4f(view,ox,oy,2/W,-2/H);gl.uniform4f(opt,portrait?1:0,scale*zoom,d,0);
+ gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+ function instances(obj,n,m){gl.uniform1i(mode,m);gl.bindVertexArray(obj);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n)}
+ if(peers){gl.uniform1i(mode,0);gl.bindVertexArray(boxes);gl.drawArraysInstanced(gl.TRIANGLES,0,36,N)}
+ if(neurons)instances(soma,cells.length,3);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ if(neurons){gl.uniform1i(mode,2);gl.bindVertexArray(tree);gl.drawArrays(gl.TRIANGLES,0,segCount*6)}
+ gl.depthMask(false);
+ if(peers){gl.uniform1i(mode,1);gl.bindVertexArray(lines);gl.drawArrays(gl.LINES,0,lineCount)}
+ gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+ if(neurons)instances(halo,cells.length,4);
+ if(peers&&zoom<6)instances(aura,N,4);
+ gl.depthMask(true);
+ if(macro){
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
+ gl.useProgram(post);gl.bindVertexArray(screen);gl.uniform3f(lens,1/W,1/H,min(4.8,(zoom-3)*.5));gl.drawArrays(gl.TRIANGLES,0,3)
+ }
+ }
+}
+let gl;try{gl=bg.getContext('webgl2',{alpha:false,antialias:true})}catch{}let gpu=gl&&gl.createShader?setupGL(gl):null,g=gpu?null:bg.getContext('2d');
+function fallback(){
+ g.setTransform(d,0,0,d,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
+ if(peers){
+ g.strokeStyle='#123d94';g.globalAlpha=.56;g.lineWidth=.68;g.beginPath();
+ for(let i=0;i<edges.length;i+=5)line(g,...edges[i]);g.stroke()
+ }
+ if(neurons){g.globalAlpha=.8;g.lineWidth=.88;g.strokeStyle='#144eaf';g.beginPath();
+ for(let [a,b] of fibers){let p=project(curve(a,b,.5,1.3));g.moveTo(a.X,a.Y);g.quadraticCurveTo(p.X,p.Y,b.X,b.Y)}g.stroke()}
+ if(peers){
+ let pts=Array.from({length:8},(_,i)=>({x:i&1?1:-1,y:i&2?1:-1,z:i&4?1:-1}));
+ let faces=[[0,2,6,4],[1,5,7,3],[0,4,5,1],[2,3,7,6],[0,1,3,2],[4,6,7,5]],col=['#539edc','#539edc','#d3f2ff','#6cb0dd','#8addff','#8addff'];
+ for(let p of P){
+ if(p.X<-90||p.X>W+90||p.Y<-90||p.Y>H+90)continue;
+ for(let i=0;i<8;i++){let v=pts[i];v.x=p.x+(i&1?1.57:-1.57);v.y=p.y+(i&2?1.57:-1.57);v.z=p.z+(i&4?1.57:-1.57);project(v)}
+ g.globalAlpha=min(1,max(.4,.78+p.Z/730));
+ for(let j=0;j<6;j++){
+ let f=faces[j],a=pts[f[0]],b=pts[f[1]],q=pts[f[2]],e=pts[f[3]];
+ if((b.X-a.X)*(q.Y-a.Y)-(b.Y-a.Y)*(q.X-a.X)>0)continue;
+ g.fillStyle=col[j];g.beginPath();line(g,a,b);g.lineTo(q.X,q.Y);g.lineTo(e.X,e.Y);g.fill()
+ }}}
+ if(neurons)for(let p of cells){g.globalAlpha=.85;glow(g,mint,p.X,p.Y,max(5,12*p.K));g.fillStyle='#dcffff';g.beginPath();g.arc(p.X,p.Y,max(1.2,2.1*p.K),0,2*PI);g.fill()}
+}
+function base(){
+ A=cos(yaw);B=sin(yaw);U=cos(pitch);V=sin(pitch);
+ for(let p of P)project(p);for(let p of cells)project(p);
+ $('lensInfo').textContent=zoom.toFixed(1)+'×';if(gpu)gpu();else fallback();dirty=false
+}
+let eventIndex=0,t=0,last=0,next=0,events=[],signals=[],feeds=[],seen=new Uint8Array(N),count=0,received=0,sum=0,done=false,answer='',origin=0,typed=-1;
+function infer(id,v){
+ let temp=new Float32Array(10),out=new Float32Array(10),off=id*200;
+ for(let target of [temp,out]){
+ for(let i=0;i<10;i++){let a=0;for(let j=0;j<10;j++)a+=v[j]*weights[off++];target[i]=Math.tanh(a)}
+ v=target
+ }return out
+}
+function pulse(id=floor(rand()*N)){
+ eventIndex=0;events=[];signals=[];feeds=[];seen.fill(0);count=received=sum=0;done=false;answer='';typed=-1;origin=t;next=t+6700;
+ let v=Float32Array.from({length:10},()=>jit());
+ for(let k=0;k<4;k++){let i=(id+k*2500)%N;seen[i]=1;events.push({id:i,v,at:t})}
+ $('result').textContent='Exchanging peer messages…';if(!play)$('pause').click()
+}
+function tick(){
+ while(eventIndex<events.length&&events[eventIndex].at<=t){
+ let {id,v,at}=events[eventIndex++],p=P[id],out=infer(id,v);count++;p.t=at;p.energy=out.reduce((a,b)=>a+abs(b),0)/10;
+ if(id%100===85){let e=taps[floor(id/100)];feeds.push({e,at,value:p.energy})}
+ for(let j of p.n)if(!seen[j]){
+ seen[j]=1;events.push({id:j,v:out,at:at+184});signals.push({a:p,b:P[j],at})
+ }}
+ for(let q of feeds)if(!q.inbox&&t>=q.at+830){received++;sum+=q.value;q.inbox=true}
+ if(received===100&&!done){
+ done=true;answer='Received '+received+' readouts from '+count.toLocaleString('en-US')+' peers. Mean activity '+(sum/received).toFixed(3)+'.';typed=t
+ }
+ if(done)$('result').textContent=answer.slice(0,floor((t-typed)/26));
+ else if(received)$('result').textContent='Translator collecting readouts · '+received+' / 100';
+ if(auto&&t>=next)pulse()
+}
+function draw(){
+ if(dirty)base();c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+ signals=signals.filter(s=>t-s.at<184);
+ c.globalCompositeOperation='lighter';
+ if(peers){
+ c.strokeStyle='#629eff';c.lineWidth=1;c.fillStyle='#c3faff';c.globalAlpha=.57;c.beginPath();
+ for(let {a,b,at} of signals){
+ let u=(t-at)/184,k=(a.id%100===99&&b.id%100===0||a.id+1===b.id)&&floor(a.id/100)===floor(b.id/100)?.48:0;
+ let p=project(curve(a,b,u,k));
+ if(p.X<0||p.X>W||p.Y<0||p.Y>H||zoom>4&&abs(p.Z)>130)continue;
+ let q=project(curve(a,b,max(0,u-.18),k));
+ line(c,q,p);if(a.id%4===1)glow(c,mint,p.X,p.Y,6);c.fillRect(p.X-.85,p.Y-.85,1.7,1.7)
+ }c.stroke()}
+ if(neurons){
+ c.fillStyle='#caffff';c.globalAlpha=.78;
+ for(let {e:{p,q},at} of feeds){
+ let u=(t-at)/830,pt;
+ if(u<1)pt=curve(p,q,u,bend(fibers.length+floor(p.id/100)));
+ else if(u<3){
+ let s=(u-1)*4,b=cells[q.index-floor(s)],a=cells[b.index-1];
+ pt=curve(a,b,1-s%1,bend(b.link))
+ }else continue;
+ project(pt);if(zoom>4&&abs(pt.Z)>140)continue;
+ let r=min(29,max(8,14*pt.K));glow(c,mint,pt.X,pt.Y,r);c.beginPath();c.arc(pt.X,pt.Y,r*.12,0,PI*2);c.fill()
+ }}
+ c.globalCompositeOperation='source-over';
+ if(selected){
+ let p=selected===D?chosen:selected;c.globalAlpha=.8;c.strokeStyle='#ccf3ff';c.lineWidth=1.15;c.beginPath();
+ if(p.id!==-1){for(let i of p.n)line(c,p,P[i])}else for(let i=0;i<fibers.length;i++){
+ let [a,b]=fibers[i];if(p===a||p===b){c.moveTo(a.X,a.Y);for(let j=1;j<=10;j++){let s=project(curve(a,b,j/10,bend(i)));c.lineTo(s.X,s.Y)}}}
+ c.stroke();c.beginPath();c.arc(p.X,p.Y,max(9,3.6*p.K),0,2*PI);c.stroke()
+ }}
+function inspect(p){
+ if(p.id===-1){chosen=p===D?cells[508]:p;p=D}selected=p;$('panel').hidden=false;$('weights').hidden=p===D;
+ $('title').textContent=p===D?'1B translator':'Peer '+String(p.id+1).padStart(5,'0');
+ $('detail').textContent=p===D?'The 1,000 branching neurons represent one proposed billion-parameter translator. It receives 100 readouts from the peer network. This offline demo formats simulation statistics into text. Speak uses the browser’s voice. No 1B model is loaded.':'20 direct peers · 200 demo weights. Two 10 × 10 matrices transform incoming vectors. Select a cell to inspect its value.';
+ if(p!==D){
+ let h=$('heat').getContext('2d');
+ for(let i=0;i<200;i++){let w=weights[p.id*200+i];h.globalAlpha=.23+abs(w)*1.5;h.fillStyle=w<0?'#ff9955':'#57ddff';let x=i%10+10*floor(i/100),y=floor(i%100/10);h.clearRect(x*24,y*24,24,24);h.fillRect(x*24,y*24,21,21)}
+ $('reading').textContent='Blue +    /    Orange −'
+ }
+ dirty=true
+}
+function cell(e){let b=$('heat').getBoundingClientRect(),x=floor((e.clientX-b.left)*20/b.width),y=floor((e.clientY-b.top)*10/b.height);if(x>=0&&x<20&&y>=0&&y<10){let i=floor(x/10)*100+y*10+x%10;$('reading').textContent='W'+(i+1)+' = '+weights[selected.id*200+i].toFixed(6)}}
+$('heat').onpointermove=$('heat').onpointerdown=cell;
+$('close').onclick=()=>{$('panel').hidden=true;selected=null;dirty=true};
+$('focus').onclick=()=>{let p=selected===D?chosen:selected;fx=p.x;fy=p.y;fz=p.z;tz=14;tx=W>760?-130:0;tt=0;if(W<=760)$('panel').hidden=true;dirty=true};
+$('about').onclick=()=>inspect(D);
+$('send').onclick=()=>pulse(selected&&selected!==D?selected.id:floor(rand()*N));
+$('auto').onclick=()=>{$('auto').setAttribute('aria-pressed',auto=!auto)};
+$('spin').onclick=()=>{$('spin').setAttribute('aria-pressed',spin=!spin);dirty=true};
+$('pause').onclick=()=>{play=!play;$('pause').textContent=play?'Pause':'Play';dirty=true};
+$('fit').onclick=()=>{home();$('close').click()};
+$('speak').onclick=()=>{
+ if(!window.speechSynthesis){$('speak').textContent='Voice unavailable';return}
+ let s=new SpeechSynthesisUtterance(answer||$('result').textContent);s.onerror=e=>{if(e.error!=='canceled')$('speak').textContent='Voice unavailable'};window.speechSynthesis.cancel();window.speechSynthesis.speak(s)
+};
+function magnify(f,x=cx,y=cy){
+ let v=min(48,max(.38,tz*f));tx=x-cx+(tx-x+cx)*v/tz;tt=y-cy+(tt-y+cy)*v/tz;tz=v;dirty=true
+}
+$('plus').onclick=()=>magnify(1.5);$('minus').onclick=()=>magnify(1/1.5);
+canvas.onwheel=e=>{e.preventDefault();magnify(exp(-e.deltaY*.0016),e.clientX,e.clientY)};
+let moved=false;
+function gap(){let [a,b]=pointers.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);moved=pointers.size>1};
+canvas.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return;
+ if(pointers.size===2){let l=gap();pointers.set(e.pointerId,e);let [a,b]=pointers.values();magnify(gap()/max(1,l),(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);return}
+ let a=pointers.get(e.pointerId),dx=e.clientX-a.clientX,dy=e.clientY-a.clientY;
+ if(!moved&&Math.hypot(dx,dy)<4)return;moved=true;pointers.set(e.pointerId,e);
+ if(e.shiftKey||zoom>2.6&&!e.altKey){tx+=dx;tt+=dy}else{ty+=(portrait?dy:dx)*.007;tp+=(portrait?-dx:dy)*.007}dirty=true
+};
+canvas.onpointerup=canvas.onpointercancel=e=>{
+ pointers.delete(e.pointerId);dirty=true;if(moved||e.type!=='pointerup')return;
+ let x=e.clientX,y=e.clientY,best=225,pick=null;
+ function test(p){let a=(p.X-x)**2+(p.Y-y)**2;if(zoom>3&&useLens)a+=min(80,abs(p.Z)*.4);if(a<best){best=a;pick=p}}
+ if(peers)for(let p of P)test(p);if(neurons)for(let p of cells)test(p);
+ if(pick)inspect(pick);else $('close').click()
+};
+function layersChanged(){
+ $('peers').setAttribute('aria-pressed',peers);$('neurons').setAttribute('aria-pressed',neurons);$('close').click()
+}
+$('peers').onclick=()=>{peers=!peers;if(!peers)neurons=true;layersChanged()};
+$('neurons').onclick=()=>{neurons=!neurons;if(!neurons)peers=true;layersChanged()};
+$('about').onclick=()=>{neurons=true;layersChanged();inspect(D)};
+let specimen=0;
+$('macro').onclick=()=>{
+ if(!neurons||!peers){peers=neurons=true;layersChanged()}
+ let p=cells[[671,675,156,514,226][specimen++%5]];
+ fx=p.x;fy=p.y;fz=p.z;tz=15;tx=tt=0;ty=.51+specimen*.55;tp=.36;
+ $('close').click()
+};
+$('lens').onclick=()=>{useLens=!useLens;$('lens').setAttribute('aria-pressed',useLens);dirty=true};
+if(!gpu)$('lens').hidden=true;
+function frame(now){
+ let dt=min(80,now-last);last=now;
+ if(play){t+=dt;tick();if(spin&&!pointers.size)ty+=dt*.00018}
+ let factor=1-exp(-dt/(pointers.size?30:115));
+ function ease(a,b){if(a===b)return b;dirty=true;return abs(b-a)<.0001?b:a+(b-a)*factor}
+ yaw=ease(yaw,ty);pitch=ease(pitch,tp);zoom=ease(zoom,tz);ox=ease(ox,tx);oy=ease(oy,tt);
+ ax=ease(ax,fx);ay=ease(ay,fy);az=ease(az,fz);
+ if(dirty||play)draw();requestAnimationFrame(frame)
+}
+pulse(253);requestAnimationFrame(frame)
+
+let liveModOpen = true;
+$('modsBtn').onclick = () => {
+  liveModOpen = !liveModOpen;
+  $('modPanel').hidden = !liveModOpen;
+  $('modsBtn').setAttribute('aria-pressed', liveModOpen);
+};
+let lastLiveCount = -1;
+async function pollStatus() {
+  try {
+    const r = await fetch('/api/status', {cache: 'no-store'});
+    if (!r.ok) return;
+    const s = await r.json();
+    $('badge').textContent = `● LIVE · ${s.live_count}/${s.total_known} BRICKS · ${s.total_live_mb} MB`;
+    $('modCount').textContent = `${s.live_count}/${s.total_known}`;
+    $('modList').innerHTML = s.modules.map(m =>
+      `<div class="mrow"><span><i class="dot ${m.live ? 'on' : ''}"></i>${m.label}</span>` +
+      `<span style="color:${m.live ? '#7ef3ff' : '#587086'}">${m.live ? m.mb + ' MB' : 'ready'}</span></div>`
+    ).join('');
+    if (lastLiveCount !== -1 && s.live_count > lastLiveCount) {
+      pulse();
+      $('result').textContent = `New brick detected! Now ${s.live_count} live modules (${s.total_live_mb} MB).`;
+    }
+    lastLiveCount = s.live_count;
+  } catch (e) {
+    $('badge').textContent = '● Offline Demo';
+  }
+}
+pollStatus();
+setInterval(pollStatus, 3000);
+
+// Hook inspect() to pull REAL 200 trained weights from micro_swarm_10k.bin
+const _origInspect = inspect;
+inspect = function(p) {
+  _origInspect(p);
+  if (p !== D) {
+    fetch(`/api/peer?id=${p.id}`).then(r => r.json()).then(d => {
+      if (d.real && d.weights.length === 200 && selected === p) {
+        const h = $('heat').getContext('2d');
+        for (let i = 0; i < 200; i++) {
+          const w = d.weights[i];
+          weights[p.id * 200 + i] = w;
+          h.globalAlpha = .25 + abs(w) * 1.3;
+          h.fillStyle = w < 0 ? '#ff9955' : '#57ddff';
+          const x = i % 10 + 10 * floor(i / 100), y = floor(i % 100 / 10);
+          h.clearRect(x * 24, y * 24, 24, 24);
+          h.fillRect(x * 24, y * 24, 21, 21);
+        }
+        $('detail').textContent = `REAL trained weights from micro_swarm_10k.bin · 200 int8 params · ${p.n.length} direct peers.`;
+        $('reading').textContent = 'REAL int8 · Blue + / Orange −';
+      }
+    }).catch(() => {});
+  }
+};
+
+// Hook live Ask JARVIS bar -> sovereign.unified_runtime
+$('askBar').onsubmit = async (e) => {
+  e.preventDefault();
+  const q = $('askInput').value.trim();
+  if (!q) return;
+  $('result').textContent = `Thinking: ${q} …`;
+  pulse();
+  try {
+    const r = await fetch(`/api/ask?q=${encodeURIComponent(q)}`, {cache: 'no-store'});
+    const d = await r.json();
+    const ok = d.verified ? '✅ VERIFIED' : '❌ REJECTED';
+    const msg = `${ok} [${d.tier} · ${d.elapsed_ms} ms] ${d.answer ?? d.reason ?? 'no answer'}`;
+    answer = msg;
+    done = true;
+    typed = -1e9;
+    $('result').textContent = msg;
+  } catch (err) {
+    $('result').textContent = 'Server error: ' + err;
+  }
+};
+</script></html>
