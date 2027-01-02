@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sovereign V3 · 16-Specialist Branch Architecture</title>
+<style>
+  :root{--bg:#050a12;--card:#0a1524;--line:#1d3550;--cyan:#3ef2ff;--green:#38f5a4;--amber:#ffbe55;--text:#e6f4ff;--muted:#88a6c0}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 50% 10%,#0d2238 0%,var(--bg) 55%);color:var(--text);font:13px/1.45 system-ui,-apple-system,sans-serif;min-height:100vh;padding:24px 20px 60px}
+  header{max-width:1320px;margin:0 auto 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  h1{margin:0;font-size:22px;letter-spacing:1.2px;font-weight:700}
+  h1 span{color:var(--cyan)}
+  .sub{color:var(--muted);font:12px monospace;margin-top:4px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .pill{background:#0b1a2d;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:11px monospace;color:#cfe8ff}
+  .pill b{color:var(--cyan)}
+  .filters{max-width:1320px;margin:0 auto 22px;display:flex;gap:8px;flex-wrap:wrap}
+  .fbtn{background:#0a1728;border:1px solid var(--line);color:#b7d3ea;padding:7px 14px;border-radius:9px;cursor:pointer;font:12px monospace;transition:.15s}
+  .fbtn:hover,.fbtn.active{background:#123452;border-color:var(--cyan);color:#fff}
+  .tree{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:18px}
+  .tier{width:100%;display:flex;flex-direction:column;align-items:center}
+  .connector{width:2px;height:22px;background:linear-gradient(180deg,var(--cyan),rgba(62,242,255,.2))}
+  .hub{background:linear-gradient(135deg,#0d2640,#071321);border:1px solid var(--cyan);box-shadow:0 0 28px rgba(62,242,255,.18);border-radius:16px;padding:14px 22px;text-align:center;min-width:290px;max-width:760px}
+  .hub .tag{font:10px monospace;letter-spacing:1.5px;color:var(--cyan);text-transform:uppercase}
+  .hub h2{margin:4px 0 3px;font-size:17px}
+  .hub p{margin:0;color:var(--muted);font:12px monospace}
+  .clusters{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
+  .cluster{background:#08121f;border:1px solid #193048;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:9px}
+  .cluster-hd{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #15283d;padding-bottom:8px;font:600 12px monospace;color:#a9daf8}
+  .node{background:var(--card);border:1px solid #1c354f;border-radius:12px;padding:10px 11px;cursor:pointer;transition:.16s;position:relative;overflow:hidden}
+  .node:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+  .node.live{border-color:rgba(56,245,164,.55);background:linear-gradient(135deg,#0a2024,#0a1524)}
+  .node.train{border-color:rgba(255,190,85,.45);background:linear-gradient(135deg,#1f180b,#0a1524)}
+  .node.hidden{display:none}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .name{font-weight:600;font-size:13px;color:#edf7ff}
+  .file{font:10px monospace;color:var(--muted);margin:3px 0 5px}
+  .score{font:11px monospace;color:#d6efff}
+  .badge{font:10px monospace;padding:2px 7px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+  .badge.live{background:rgba(56,245,164,.14);color:var(--green);border:1px solid rgba(56,245,164,.45)}
+  .badge.train{background:rgba(255,190,85,.14);color:var(--amber);border:1px solid rgba(255,190,85,.4)}
+  .sandboxes{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .sb{background:#07111d;border:1px dashed #244566;border-radius:12px;padding:10px 12px;font:11px monospace;color:#b8d6ee}
+  .sb b{color:var(--cyan);display:block;margin-bottom:3px;font-size:12px}
+  #drawer{position:fixed;right:20px;bottom:20px;width:min(380px,calc(100vw - 40px));background:#071322f5;border:1px solid var(--cyan);border-radius:16px;padding:16px;box-shadow:0 12px 44px rgba(0,0,0,.65);display:none;z-index:20}
+  #drawer.open{display:block}
+  #drawer h3{margin:0 0 4px;font-size:16px;color:#fff}
+  #drawer .close{float:right;background:none;border:0;color:#8bb4d4;font-size:20px;cursor:pointer;line-height:1}
+  #drawer .meta{font:11px monospace;color:var(--cyan);margin-bottom:10px}
+  #drawer p{margin:6px 0;color:#c7def2;font-size:12px}
+  #drawer code{background:#0f2238;padding:1px 5px;border-radius:5px;font:11px monospace;color:#8cf2ff}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>SOVEREIGN <span>V3</span> · 16-Specialist Branch Map</h1>
+    <div class="sub">Zero API · Offline Laptop CPU · Shared 101-Byte Tokenizer (d68431898786f9c7) · 0.00% Forgetting</div>
+  </div>
+  <div class="stats">
+    <div class="pill">Live on D:\: <b id="liveCnt">8/16</b></div>
+    <div class="pill">Saved Disk: <b>117.22 MB</b></div>
+    <div class="pill">Full 16 Target: <b>~235 MB</b></div>
+    <div class="pill">Reflex Speed: <b>7.2 µs/q</b></div>
+  </div>
+</header>
+
+<div class="filters">
+  <button class="fbtn active" data-f="all">All (16)</button>
+  <button class="fbtn" data-f="live">Live on D:\ (8)</button>
+  <button class="fbtn" data-f="train">Kaggle Wave 1+3 (8)</button>
+</div>
+
+<div class="tree">
+  <div class="tier">
+    <div class="hub">
+      <div class="tag">Root Contract · Permanently Frozen</div>
+      <h2>Universal Symbolic Tokenizer (412 tokens · 101 bytes)</h2>
+      <p>hash: d68431898786f9c7 · UTF-8 byte fallback (&lt;0x00&gt;..&lt;0xFF&gt;) · 100% lossless across all languages &amp; formulas</p>
+    </div>
+    <div class="connector"></div>
+  </div>
+
+  <div class="tier">
+    <div class="hub" style="border-color:#38f5a4;box-shadow:0 0 24px rgba(56,245,164,.14)">
+      <div class="tag" style="color:#38f5a4">Tier 1 · Spinal Cord Reflex (Already Live)</div>
+      <h2>MicroSwarm 10K (10,000 × 200-param int8 · 2.0 MB)</h2>
+      <p>C11 L3-cache loop · 7.2 µs/query (~139k q/s) · 32.5× scan reduction · math 99.92% · conv 100% · physics 93.68%</p>
+    </div>
+    <div class="connector"></div>
+  </div>
+
+  <div class="tier">
+    <div class="clusters" id="clusters"></div>
+    <div class="connector"></div>
+  </div>
+
+  <div class="tier">
+    <div class="sandboxes">
+      <div class="sb"><b>Sandbox 1 · Symbolic Math</b>SymPy step verifier + Input-Number Fidelity Guard (blocks mutated digits like 1071→101)</div>
+      <div class="sb"><b>Sandbox 2 · Physics / Nuclear</b>Exact Rational SI dimensional analysis + (Z, A) conservation + SEMF Liquid Drop</div>
+      <div class="sb"><b>Sandbox 3 · Safe Numeric AST</b>AST-whitelisted evaluator (zero eval()!) for chem, bio, materials, electronics, space, mech</div>
+      <div class="sb"><b>Sandbox 4 · Code &amp; Visuals</b>Python ast.parse() + assertions · gcc -std=c11 -Wall -Werror · HTML5/Canvas schema check</div>
+    </div>
+  </div>
+</div>
+
+<div id="drawer">
+  <button class="close" onclick="document.getElementById('drawer').classList.remove('open')">×</button>
+  <h3 id="dTitle"></h3>
+  <div class="meta" id="dMeta"></div>
+  <p id="dTasks"></p>
+  <p id="dScore"></p>
+  <p id="dVer"></p>
+</div>
+
+<script>
+const DATA = [
+  {
+    cluster: "A · Math & Proof",
+    items: [
+      {id:"mod_001_math_v2.bin", name:"Math Core", status:"live", mb:"14.65 MB", score:"Live OOD: 36/40 (90.0%) · 355 ms/q", tasks:"expand, factor, linear solve (Eq), det2, diff, integrate, limit, 4-digit gcd/lcm, binomial, factorial, mod_pow, dist, dot, area, mid", ver:"SymPy + Input-Number Fidelity Guard"},
+      {id:"mod_002_math_adv.bin", name:"Math Adv", status:"train", mb:"~15 MB", score:"Training on Kaggle T4 (Wave 1)", tasks:"3×3 det, 2×2 eigenvalues & inverse, 1st-order ODE (dsolve), multivariable partial derivs, Bayes, binomial prob, Taylor series", ver:"SymPy Matrix / dsolve / series"},
+      {id:"mod_003_logic_sat.bin", name:"Logic & SAT", status:"train", mb:"~15 MB", score:"Training on Kaggle T4 (Wave 1)", tasks:"Truth tables, CNF/DNF, De Morgan, Boolean simplification, tautology & SAT checks (3-var ID / deeper OOD)", ver:"SymPy.logic + satisfiable()"},
+      {id:"mod_004_lean_proof.bin", name:"Lean 4 Proofs", status:"train", mb:"~15 MB", score:"Training on Kaggle T4 (Wave 3)", tasks:"8 parameterized algebraic proof templates emitting Lean 4 tactics (by ring, by linarith)", ver:"SymPy equality + Lean tactic check"}
+    ]
+  },
+  {
+    cluster: "B · Physics & Space",
+    items: [
+      {id:"mod_002_physics.bin", name:"Physics Core", status:"live", mb:"14.65 MB", score:"Live ID: 36/36 (100.0%) · 61.1% pure neural", tasks:"force, KE, PE, momentum, work, Ohm, escape velocity, orbital period, nuclear SEMF", ver:"Rational SI dims + SEMF evaluator"},
+      {id:"mod_006_physics_modern.bin", name:"Modern Physics", status:"train", mb:"~15 MB", score:"Training on Kaggle T4 (Wave 1)", tasks:"Lorentz force, Snell optics, Carnot efficiency, de Broglie, photon energy, Bohr levels, relativistic gamma", ver:"safe_eval_numeric + SI dims"},
+      {id:"mod_007_space_astro.bin", name:"Space & Astro", status:"train", mb:"~15 MB", score:"Training on Kaggle T4 (Wave 1)", tasks:"Kepler 3rd law, Tsiolkovsky delta-V, Hohmann transfer, vis-viva, Schwarzschild radius, luminosity, Doppler redshift", ver:"safe_eval_numeric + orbital checks"}
+    ]
+  },
+  {
+    cluster: "C · Chem, Bio & Materials",
+    items: [
+      {id:"mod_008_chem.bin", name:"Chemistry", status:"live", mb:"14.65 MB", score:"ID: 47.25% step_ver · 8/8 shown lhs", tasks:"balance_eq, molar mass, PV=nRT, pH/pOH, Nernst, Arrhenius, Gibbs dG = dH - T*dS", ver:"Atom/species balance + safe_eval_numeric"},
+      {id:"mod_009_bio.bin", name:"Biology", status:"live", mb:"14.65 MB", score:"ID: 62.75% PURE NEURAL · 67% step_ver", tasks:"DNA complement, RNA transcription, 64-codon translation, Hardy-Weinberg, Michaelis-Menten, logistic growth, Punnett cross", ver:"Codon/base tables + cross verifier"},
+      {id:"mod_010_materials_nuc.bin", name:"Materials & Nuclear", status:"live", mb:"14.65 MB", score:"ID: 35.5% step_ver · 8/8 shown lhs", tasks:"nuclear Q-value, half-life, superheavy SEMF (Z=114..126), Young's modulus, thermal expansion, Bragg diffraction", ver:"(Z, A) conservation + SEMF"}
+    ]
+  },
+  {
+    cluster: "D · CS, Elec, Code & 3D",
+    items: [
+      {id:"mod_011_cs_theory.bin", name:"CS Theory", status:"live", mb:"14.65 MB", score:"ID: 74.50% PURE NEURAL · 79.25% step_ver", tasks:"Binary/hex/two's-comp, CIDR subnetting, Master theorem Big-O, Dijkstra shortest path, Shannon entropy", ver:"Exact bit/graph/entropy verifier"},
+      {id:"mod_012_electronics.bin", name:"Electronics", status:"live", mb:"14.65 MB", score:"ID: 62.50% step_ver · 22.25% pure", tasks:"Series/parallel R, voltage divider, RC/RL time constant, RLC resonance, op-amp gain, dB/SNR, Nyquist", ver:"safe_eval_numeric + circuit checks"},
+      {id:"mod_013_code_py_c.bin", name:"Code (Py / C11)", status:"live", mb:"14.65 MB", score:"Live: 4/5 (80.0%) · 2/2 gcc clean", tasks:"Python clamp/affine/gcd + assertions, C11 clamp functions compiled with -std=c11 -Wall -Wextra -Werror", ver:"AST audit + asserts + gcc"},
+      {id:"mod_014_graphics_3d.bin", name:"3D Graphics/Canvas", status:"train", mb:"~15 MB", score:"Training on Kaggle T4 (loss 0.0000)", tasks:"orbit_canvas, pendulum_canvas, wave_canvas single-file interactive HTML5/JS animations (long_15m preset)", ver:"HTML/Canvas schema & brace check"}
+    ]
+  },
+  {
+    cluster: "E · Mech & Robotics",
+    items: [
+      {id:"mod_015_mechanics_eng.bin", name:"Mechanical Eng", status:"train", mb:"~15 MB", score:"Training on Kaggle T4 (Wave 3)", tasks:"torque, gear ratio, beam bending stress, torsion shear, Reynolds number, heat conduction, Otto efficiency", ver:"safe_eval_numeric"},
+      {id:"mod_016_robotics_ctrl.bin", name:"Robotics & Control", status:"train", mb:"~15 MB", score:"Training on Kaggle T4 (Wave 3)", tasks:"PID step response, 2D rotation matrix, planar 2-DOF FK, damping ratio, 1D Kalman update", ver:"safe_eval_numeric + kinematics"}
+    ]
+  }
+];
+
+const root = document.getElementById("clusters");
+function render(filter="all"){
+  root.innerHTML = "";
+  for(const c of DATA){
+    const col = document.createElement("div");
+    col.className = "cluster";
+    const liveN = c.items.filter(i=>i.status==="live").length;
+    col.innerHTML = `<div class="cluster-hd"><span>${c.cluster}</span><span>${liveN}/${c.items.length} live</span></div>`;
+    for(const it of c.items){
+      const el = document.createElement("div");
+      el.className = `node ${it.status}` + ((filter!=="all" && it.status!==filter) ? " hidden" : "");
+      el.innerHTML = `
+        <div class="row"><span class="name">${it.name}</span><span class="badge ${it.status}">${it.status==="live"?"LIVE":"TRAIN"}</span></div>
+        <div class="file">${it.id} · ${it.mb}</div>
+        <div class="score">${it.score}</div>
+      `;
+      el.onclick = () => {
+        document.getElementById("dTitle").textContent = `${it.name} (${it.mb})`;
+        document.getElementById("dMeta").textContent = `${it.id} · ${c.cluster} · tokenizer d68431898786f9c7`;
+        document.getElementById("dTasks").innerHTML = `<b>Tasks:</b> ${it.tasks}`;
+        document.getElementById("dScore").innerHTML = `<b>Status:</b> ${it.score}`;
+        document.getElementById("dVer").innerHTML = `<b>Verifier:</b> <code>${it.ver}</code>`;
+        document.getElementById("drawer").classList.add("open");
+      };
+      col.appendChild(el);
+    }
+    root.appendChild(col);
+  }
+}
+render();
+document.querySelectorAll(".fbtn").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    render(b.dataset.f);
+  };
+});
+</script>
+</body>
+</html>
