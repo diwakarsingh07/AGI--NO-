@@ -151,8 +151,24 @@ def read_peer_weights(peer_id: int) -> dict[str, Any]:
             _SWARM_CACHE = np.frombuffer(raw[-needed:], dtype=np.int8).reshape(10000, 200).copy()
         else:
             return {"real": False, "peer_id": pid, "weights": [], "reason": "unexpected swarm file size"}
-    w = _SWARM_CACHE[pid].astype(np.float32) / 127.0
-    return {"real": True, "peer_id": pid, "weights": [round(float(x), 4) for x in w]}
+    raw_w = _SWARM_CACHE[pid]
+    w = raw_w.astype(np.float32) / 127.0
+    dom_names = ("math", "physics", "logic", "conversions")
+    domain = dom_names[min(3, pid // 2500)]
+    return {
+        "real": True,
+        "peer_id": pid,
+        "domain": domain,
+        "byte_offset": int(pid * 200),
+        "raw_int8": [int(x) for x in raw_w],
+        "weights": [round(float(x), 4) for x in w],
+        "stats": {
+            "min": int(raw_w.min()),
+            "max": int(raw_w.max()),
+            "mean_abs": round(float(np.abs(w).mean()), 4),
+            "nonzero": int(np.count_nonzero(raw_w)),
+        },
+    }
 
 
 _RUNTIME = SovereignUnifiedRuntime()

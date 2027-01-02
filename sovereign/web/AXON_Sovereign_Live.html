@@ -541,8 +541,12 @@ inspect = function(p) {
           h.clearRect(x * 24, y * 24, 24, 24);
           h.fillRect(x * 24, y * 24, 21, 21);
         }
-        $('detail').textContent = `REAL trained weights from micro_swarm_10k.bin · 200 int8 params · ${p.n.length} direct peers.`;
-        $('reading').textContent = 'REAL int8 · Blue + / Orange −';
+        $('title').textContent = `Unit ${String(p.id).padStart(5, '0')} · ${d.domain}`;
+        $('detail').textContent =
+          `Source: micro_swarm_10k.bin @ byte ${d.byte_offset.toLocaleString()} · ` +
+          `200 int8 params · nonzero ${d.stats.nonzero}/200 · ` +
+          `range [${d.stats.min}, ${d.stats.max}] · mean|w|=${d.stats.mean_abs}`;
+        $('reading').textContent = `int8 [${d.stats.min}..${d.stats.max}] · Blue + / Orange −`;
       }
     }).catch(() => {});
   }
